@@ -61,9 +61,9 @@ class OrphanetRepository:
             uri = f"{self._path.resolve().as_uri()}?mode=ro"
             conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
             conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA query_only=ON")
-            conn.execute("PRAGMA temp_store=MEMORY")
-            conn.execute("PRAGMA cache_size=-2000")
+            conn.executescript(
+                "PRAGMA query_only=ON;PRAGMA temp_store=MEMORY;PRAGMA cache_size=-2000;PRAGMA mmap_size=67108864;"
+            )
             return conn
         except sqlite3.Error as exc:  # pragma: no cover
             if conn is not None:
