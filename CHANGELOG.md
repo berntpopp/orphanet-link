@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-03
+
+### Fixed
+
+- SQLite repository and runtime hardening: bounded SQLite connection pool, stat-gated refresh swap, and stat-cached `/health`.
+
+### Changed
+
+- Re-vendored fleet conformance probes and hardened CI and Docker configuration.
+- Verified upstream Orphanet dataset unchanged (`data-1.3.42-4.1.8-2025-03-03-r20260623T075350Z-r3`).
+
 ## [0.10.1] - 2026-11-26
 
 ### Fixed
