@@ -392,6 +392,10 @@ def build_database(
                 # the atomic rename moves a single self-contained database file.
                 conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
                 conn.execute("PRAGMA journal_mode=DELETE")
+                from genefoundry_core.sqlite_pool import finalize_readonly_db
+
+                finalize_readonly_db(conn)
+                conn.commit()
             finally:
                 conn.close()
             os.replace(tmp_path, db_path)
