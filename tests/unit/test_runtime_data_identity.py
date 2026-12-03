@@ -295,3 +295,61 @@ def test_resolver_rejects_a_store_whose_identity_is_not_the_configured_pin(
 
     assert _db_is_valid(_pinned(root)) is False
     assert _db_is_valid(_pinned(root, bundle_sha256=other)) is True
+
+
+def test_verify_runtime_identity_stat_cache_avoids_rehash_and_invalidates_on_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Repeated /health verification hits the stat cache; file mutation busts it."""
+    import orphanet_link.runtime_data_identity as rdi
+
+    root = _materialize(tmp_path / "data")
+    calls = 0
+    real_measure = rdi._measure
+
+    def counting_measure(path: Path) -> tuple[int, str]:
+        nonlocal calls
+        calls += 1
+        return real_measure(path)
+
+    monkeypatch.setattr(rdi, "_measure", counting_measure)
+    first = verify_runtime_identity(root, database=DB_FILENAME)
+    second = verify_runtime_identity(root, database=DB_FILENAME)
+    assert first == second
+    assert calls == 1
+
+    db_file = root / DB_FILENAME
+    data = bytearray(db_file.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    db_file.write_bytes(data)
+    with pytest.raises(RuntimeDataIdentityError):
+        verify_runtime_identity(root, database=DB_FILENAME)
+    assert calls == 2
+
+
+def test_measure_cached_skips_caching_when_file_mutates_during_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """If the file changes while being hashed, _measure_cached must not cache stale digest."""
+    import orphanet_link.runtime_data_identity as rdi
+
+    root = _materialize(tmp_path / "data")
+    db_file = root / DB_FILENAME
+    rdi._SHA256_STAT_CACHE.clear()
+    real_measure = rdi._measure
+    mutated = False
+
+    def mutating_measure(path: Path) -> tuple[int, str]:
+        nonlocal mutated
+        result = real_measure(path)
+        if not mutated:
+            mutated = True
+            # Replace file mid-hash so post-hash stat differs.
+            tmp = path.with_suffix(".tmp")
+            tmp.write_bytes(path.read_bytes())
+            tmp.replace(path)
+        return result
+
+    monkeypatch.setattr(rdi, "_measure", mutating_measure)
+    rdi._measure_cached(db_file)
+    assert not rdi._SHA256_STAT_CACHE

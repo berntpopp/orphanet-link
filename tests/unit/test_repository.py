@@ -407,3 +407,88 @@ def test_get_classification_children_unique_by_code(repo_dup):
     codes = [c["orpha_code"] for c in children]
     assert len(codes) == len(set(codes)), f"duplicate child codes: {codes}"
     assert codes.count("166024") == 1
+
+
+def test_bounded_pool_pragmas_meta_cache_and_close(db_path):
+    import concurrent.futures
+    import threading
+
+    import pytest
+
+    from orphanet_link.exceptions import DataUnavailableError
+
+    r = OrphanetRepository(db_path)
+    try:
+        with r._connection() as conn:
+            assert conn.execute("PRAGMA query_only").fetchone()[0] == 1
+            assert conn.execute("PRAGMA temp_store").fetchone()[0] == 2
+            assert conn.execute("PRAGMA cache_size").fetchone()[0] == -2000
+
+        meta = r.get_meta()
+        assert meta["orphanet_version"]
+        barrier = threading.Barrier(8)
+
+        def worker(_idx: int) -> dict | None:
+            barrier.wait()
+            return r.get_disorder("166024")
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            results = list(ex.map(worker, range(32)))
+
+        assert all(rec is not None and rec["orpha_code"] == "166024" for rec in results)
+        assert r._created <= 4
+    finally:
+        r.close()
+
+    # Cached get_meta() does not re-query SQLite after first read.
+    assert r.get_meta() == meta
+    with pytest.raises(DataUnavailableError, match="closed"):
+        r.get_disorder("166024")
+
+
+async def test_refresh_and_lifespan_reset_close_repository(db_path, monkeypatch):
+    from orphanet_link.app import create_app
+    from orphanet_link.config import OrphanetDataConfig, settings
+    from orphanet_link.logging_config import configure_logging
+    from orphanet_link.mcp import service_adapters
+    from orphanet_link.services import data_resolver, refresh
+    from orphanet_link.services.orphanet_service import OrphanetService
+
+    saved = service_adapters._service
+    service_adapters._service = None
+    try:
+        # 1. bootstrap_data swaps without closing in-flight repo only when DB stat changes
+        r1 = OrphanetRepository(db_path)
+        service_adapters.set_orphanet_service(OrphanetService(repo=r1))
+        cfg = OrphanetDataConfig(data_dir=db_path.parent, auto_bootstrap=True)
+        monkeypatch.setattr(data_resolver, "ensure_database", lambda _c: db_path)
+        await refresh.bootstrap_data(cfg, configure_logging())
+        assert r1._closed is False
+        assert service_adapters._service is not None
+
+        alt_db = db_path.parent / "orphanet-new.sqlite"
+        alt_db.write_bytes(db_path.read_bytes())
+        monkeypatch.setattr(data_resolver, "ensure_database", lambda _c: alt_db)
+        await refresh.bootstrap_data(cfg, configure_logging())
+        assert r1._closed is False
+        assert service_adapters._service is None
+        r1.close()
+
+        # 2. lifespan shutdown closes the active repository via reset_orphanet_service()
+        r2 = OrphanetRepository(db_path)
+        service_adapters.set_orphanet_service(OrphanetService(repo=r2))
+        monkeypatch.setattr(
+            settings,
+            "data",
+            OrphanetDataConfig(
+                data_dir=db_path.parent, auto_bootstrap=False, refresh_enabled=False
+            ),
+        )
+        app = create_app()
+        async with app.router.lifespan_context(app):
+            assert not r2._closed
+        assert r2._closed is True
+        assert service_adapters._service is None
+    finally:
+        service_adapters.reset_orphanet_service()
+        service_adapters._service = saved

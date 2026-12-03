@@ -18,7 +18,7 @@ def test_ci_typecheck_is_strict_and_uses_local_make_gate() -> None:
     """GitHub CI must not silently pass mypy failures."""
     workflow = _read(".github/workflows/ci.yml")
     assert "continue-on-error" not in workflow
-    assert re.search(r"run:\s*make (?:typecheck|ci-local)\b", workflow)
+    assert re.search(r"run:\s*make (?:typecheck|lint-all|ci-local)\b", workflow)
 
 
 def test_github_action_pin_check_recurses_and_rejects_version_tags(tmp_path: Path) -> None:

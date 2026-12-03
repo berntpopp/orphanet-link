@@ -8,8 +8,12 @@ is used.
 
 from __future__ import annotations
 
+import queue
 import re
 import sqlite3
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -26,34 +30,117 @@ _MAPPING_CASE = (
 )
 
 
+_POOL_SIZE = 4
+_CLOSE_WAIT_S = 0.05
+
+
 class OrphanetRepository:
     """Read-only access to the built Orphanet SQLite index."""
 
     def __init__(self, db_path: str | Path) -> None:
-        """Open a read-only connection; raises ``DataUnavailableError`` if missing."""
+        """Open a bounded read-only pool; raises ``DataUnavailableError`` if missing."""
         self._path = Path(db_path)
-        # Sever the host filesystem path (and any sqlite str(exc)) from the
-        # caller-visible message: the path is a low-value info-disclosure leak that
-        # reaches the MCP error envelope + get_diagnostics. Keep only a fixed,
-        # path-free message; the actionable build hint is a static string. The
-        # original detail stays in the chained cause (server-side only).
         if not self._path.exists():
             raise DataUnavailableError(
                 "The local Orphanet index is not built. Run `orphanet-link-data build`."
             )
+        self._pool_size = _POOL_SIZE
+        self._pool: queue.LifoQueue[sqlite3.Connection] = queue.LifoQueue(maxsize=self._pool_size)
+        self._lock = threading.Lock()
+        self._created = 0
+        self._closed = False
+        self._local = threading.local()
+        self._meta_cache: dict[str, Any] | None = None
+        conn = self._open_conn()
+        self._created = 1
+        self._pool.put(conn)
+
+    def _open_conn(self) -> sqlite3.Connection:
+        conn: sqlite3.Connection | None = None
         try:
-            self._conn = sqlite3.connect(
-                f"file:{self._path}?mode=ro",
-                uri=True,
-                check_same_thread=False,
-            )
+            uri = f"{self._path.resolve().as_uri()}?mode=ro"
+            conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA query_only=ON")
+            conn.execute("PRAGMA temp_store=MEMORY")
+            conn.execute("PRAGMA cache_size=-2000")
+            return conn
         except sqlite3.Error as exc:  # pragma: no cover
+            if conn is not None:
+                conn.close()
             raise DataUnavailableError("The local Orphanet index could not be opened.") from exc
-        self._conn.row_factory = sqlite3.Row
+
+    def _is_closed(self) -> bool:
+        return self._closed
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        """Borrow a pooled read-only connection (re-entrant within the same thread)."""
+        active: sqlite3.Connection | None = getattr(self._local, "conn", None)
+        if active is not None:
+            yield active
+            return
+        conn: sqlite3.Connection | None = None
+        need_create = False
+        with self._lock:
+            if self._is_closed():
+                raise DataUnavailableError("The local Orphanet index repository is closed.")
+            try:
+                conn = self._pool.get_nowait()
+            except queue.Empty:
+                if self._created < self._pool_size:
+                    self._created += 1
+                    need_create = True
+        if conn is None:
+            if need_create:
+                try:
+                    conn = self._open_conn()
+                except Exception:
+                    with self._lock:
+                        self._created -= 1
+                    raise
+                with self._lock:
+                    if self._is_closed():
+                        conn.close()
+                        raise DataUnavailableError("The local Orphanet index repository is closed.")
+            else:
+                while True:
+                    try:
+                        conn = self._pool.get(timeout=_CLOSE_WAIT_S)
+                        break
+                    except queue.Empty:
+                        with self._lock:
+                            if self._is_closed():
+                                raise DataUnavailableError(
+                                    "The local Orphanet index repository is closed."
+                                ) from None
+                with self._lock:
+                    if self._is_closed():
+                        conn.close()
+                        raise DataUnavailableError("The local Orphanet index repository is closed.")
+        self._local.conn = conn
+        try:
+            yield conn
+        finally:
+            self._local.conn = None
+            with self._lock:
+                if self._is_closed():
+                    conn.close()
+                else:
+                    self._pool.put(conn)
 
     def close(self) -> None:
-        """Close the underlying SQLite connection."""
-        self._conn.close()
+        """Close all pooled connections; any checked-out connection closes on return."""
+        conns: list[sqlite3.Connection] = []
+        with self._lock:
+            self._closed = True
+            while True:
+                try:
+                    conns.append(self._pool.get_nowait())
+                except queue.Empty:
+                    break
+        for conn in conns:
+            conn.close()
 
     # -- helpers ---------------------------------------------------------------
 
@@ -76,39 +163,45 @@ class OrphanetRepository:
     # -- provenance ------------------------------------------------------------
 
     def get_meta(self) -> dict[str, Any]:
-        """Return build provenance from the single-row ``meta`` table."""
+        """Return build provenance from the single-row ``meta`` table (cached per repo)."""
+        if self._meta_cache is not None:
+            return dict(self._meta_cache)
         try:
-            row = self._conn.execute("SELECT * FROM meta WHERE id = 1").fetchone()
+            with self._connection() as conn:
+                row = conn.execute("SELECT * FROM meta WHERE id = 1").fetchone()
         except sqlite3.Error as exc:
             # Fixed, path-free message (see __init__): never echo the host path or
             # the raw sqlite str(exc) into a caller-visible error.
             raise DataUnavailableError("The local Orphanet index is unreadable.") from exc
-        return dict(row) if row is not None else {}
+        self._meta_cache = dict(row) if row is not None else {}
+        return dict(self._meta_cache)
 
     # -- disorder records ------------------------------------------------------
 
     def get_disorder(self, code: str) -> dict[str, Any] | None:
         """Return the disorder row + ``synonyms`` list for ``code``, or ``None``."""
-        row = self._conn.execute("SELECT * FROM disorder WHERE orpha_code = ?", (code,)).fetchone()
-        if row is None:
-            return None
-        record: dict[str, Any] = dict(row)
-        syn_rows = self._conn.execute(
-            "SELECT synonym FROM disorder_synonym WHERE orpha_code = ? ORDER BY synonym",
-            (code,),
-        ).fetchall()
+        with self._connection() as conn:
+            row = conn.execute("SELECT * FROM disorder WHERE orpha_code = ?", (code,)).fetchone()
+            if row is None:
+                return None
+            record: dict[str, Any] = dict(row)
+            syn_rows = conn.execute(
+                "SELECT synonym FROM disorder_synonym WHERE orpha_code = ? ORDER BY synonym",
+                (code,),
+            ).fetchall()
         record["synonyms"] = [r["synonym"] for r in syn_rows]
         return record
 
     def resolve_label(self, label: str) -> list[dict[str, Any]]:
         """Exact match via ``disorder_lookup`` (UPPER-cased); returns ``{orpha_code, name, label_type}``."""
-        rows = self._conn.execute(
-            "SELECT dl.orpha_code, d.name, dl.label_type "
-            "FROM disorder_lookup dl "
-            "JOIN disorder d ON d.orpha_code = dl.orpha_code "
-            "WHERE dl.lookup_label = ?",
-            (label.upper(),),
-        ).fetchall()
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT dl.orpha_code, d.name, dl.label_type "
+                "FROM disorder_lookup dl "
+                "JOIN disorder d ON d.orpha_code = dl.orpha_code "
+                "WHERE dl.lookup_label = ?",
+                (label.upper(),),
+            ).fetchall()
         return [
             {"orpha_code": r["orpha_code"], "name": r["name"], "label_type": r["label_type"]}
             for r in rows
@@ -129,8 +222,6 @@ class OrphanetRepository:
             "FROM disorder_fts f "
             "JOIN disorder d ON d.orpha_code = f.orpha_code "
             f"WHERE disorder_fts MATCH ?{obs_clause} "
-            # score (bm25, best-first); CAST tiebreak makes equal-score ties an
-            # ENFORCED contract (ORPHAcode ascending), not an implicit row order.
             "ORDER BY score, CAST(f.orpha_code AS INTEGER) LIMIT ? OFFSET ?"
         )
         count_sql = (
@@ -140,8 +231,9 @@ class OrphanetRepository:
             f"WHERE disorder_fts MATCH ?{obs_clause}"
         )
         try:
-            rows = self._conn.execute(sql, (match, limit, offset)).fetchall()
-            total = int(self._conn.execute(count_sql, (match,)).fetchone()["n"])
+            with self._connection() as conn:
+                rows = conn.execute(sql, (match, limit, offset)).fetchall()
+                total = int(conn.execute(count_sql, (match,)).fetchone()["n"])
         except sqlite3.Error:
             return self._search_like(
                 query, limit=limit, offset=offset, include_obsolete=include_obsolete
@@ -162,19 +254,20 @@ class OrphanetRepository:
         """``LIKE`` fallback for pathological FTS input."""
         pattern = "%" + query.upper().replace("%", "").replace("_", "") + "%"
         obs_clause = "" if include_obsolete else " AND is_obsolete = 0"
-        rows = self._conn.execute(
-            "SELECT orpha_code, name FROM disorder "  # noqa: S608
-            f"WHERE name_upper LIKE ?{obs_clause} "
-            "ORDER BY name LIMIT ? OFFSET ?",
-            (pattern, limit, offset),
-        ).fetchall()
-        total = int(
-            self._conn.execute(
-                "SELECT COUNT(*) AS n FROM disorder "  # noqa: S608
-                f"WHERE name_upper LIKE ?{obs_clause}",
-                (pattern,),
-            ).fetchone()["n"]
-        )
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT orpha_code, name FROM disorder "  # noqa: S608
+                f"WHERE name_upper LIKE ?{obs_clause} "
+                "ORDER BY name LIMIT ? OFFSET ?",
+                (pattern, limit, offset),
+            ).fetchall()
+            total = int(
+                conn.execute(
+                    "SELECT COUNT(*) AS n FROM disorder "  # noqa: S608
+                    f"WHERE name_upper LIKE ?{obs_clause}",
+                    (pattern,),
+                ).fetchone()["n"]
+            )
         results = [{"orpha_code": r["orpha_code"], "name": r["name"], "score": 0.0} for r in rows]
         return {"results": results, "total": total, "limit": limit, "offset": offset}
 
@@ -182,60 +275,54 @@ class OrphanetRepository:
 
     def get_xrefs(self, code: str) -> list[dict[str, Any]]:
         """Return xrefs ordered by mapping precision (E < NTBT < BTNT < ND < W)."""
-        rows = self._conn.execute(
-            "SELECT source, object_id, mapping_relation, icd_relation, "  # noqa: S608
-            "validation_status, ref_uri "
-            "FROM xref WHERE orpha_code = ? "
-            f"ORDER BY {_MAPPING_CASE}, source, object_id",
-            (code,),
-        ).fetchall()
-        return [
-            {
-                "source": r["source"],
-                "object_id": r["object_id"],
-                "mapping_relation": r["mapping_relation"],
-                "icd_relation": r["icd_relation"],
-                "validation_status": r["validation_status"],
-                "ref_uri": r["ref_uri"],
-            }
-            for r in rows
-        ]
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT source, object_id, mapping_relation, icd_relation, "  # noqa: S608
+                "validation_status, ref_uri "
+                "FROM xref WHERE orpha_code = ? "
+                f"ORDER BY {_MAPPING_CASE}, source, object_id",
+                (code,),
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     def resolve_xref(self, source: str, object_id: str) -> list[dict[str, Any]]:
         """Resolve ``source`` + ``object_id`` (case-insensitive) to ``{orpha_code, name}``."""
-        rows = self._conn.execute(
-            "SELECT x.orpha_code, d.name "
-            "FROM xref x JOIN disorder d ON d.orpha_code = x.orpha_code "
-            "WHERE x.source = ? AND x.object_id_upper = ?",
-            (source, object_id.upper()),
-        ).fetchall()
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT x.orpha_code, d.name "
+                "FROM xref x JOIN disorder d ON d.orpha_code = x.orpha_code "
+                "WHERE x.source = ? AND x.object_id_upper = ?",
+                (source, object_id.upper()),
+            ).fetchall()
         return [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in rows]
 
     # -- genes -----------------------------------------------------------------
 
     def get_genes(self, code: str) -> list[dict[str, Any]]:
         """Return gene associations joined with gene metadata for a disorder."""
-        rows = self._conn.execute(
-            "SELECT dg.gene_symbol, dg.association_type, dg.association_status, "
-            "dg.source_pmids, "
-            "g.gene_name, g.gene_type, g.locus, g.hgnc_id, g.omim_id, "
-            "g.ensembl_id, g.swissprot_id, g.genatlas_id, g.reactome_id, g.clinvar_id "
-            "FROM disorder_gene dg "
-            "JOIN gene g ON g.gene_symbol = dg.gene_symbol "
-            "WHERE dg.orpha_code = ? "
-            "ORDER BY dg.gene_symbol",
-            (code,),
-        ).fetchall()
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT dg.gene_symbol, dg.association_type, dg.association_status, "
+                "dg.source_pmids, "
+                "g.gene_name, g.gene_type, g.locus, g.hgnc_id, g.omim_id, "
+                "g.ensembl_id, g.swissprot_id, g.genatlas_id, g.reactome_id, g.clinvar_id "
+                "FROM disorder_gene dg "
+                "JOIN gene g ON g.gene_symbol = dg.gene_symbol "
+                "WHERE dg.orpha_code = ? "
+                "ORDER BY dg.gene_symbol",
+                (code,),
+            ).fetchall()
         return [dict(r) for r in rows]
 
     def gene_symbols(self, column: str, value: str) -> list[str]:
         """Return the gene symbols whose ``column`` equals ``value`` (case-insensitive)."""
         if column not in {"gene_symbol", "hgnc_id", "ensembl_id", "swissprot_id"}:
             raise ValueError(column)
-        rows = self._conn.execute(
-            f"SELECT gene_symbol FROM gene WHERE UPPER({column}) = ?",  # noqa: S608 - allowlisted
-            (value.upper(),),
-        ).fetchall()
+        with self._connection() as conn:
+            rows = conn.execute(
+                f"SELECT gene_symbol FROM gene WHERE UPPER({column}) = ?",  # noqa: S608 - allowlisted
+                (value.upper(),),
+            ).fetchall()
         return [r["gene_symbol"] for r in rows]
 
     def find_disorders_by_gene(
@@ -243,25 +330,22 @@ class OrphanetRepository:
     ) -> dict[str, Any]:
         """Find disorders for a gene symbol (case-insensitive); paginated envelope."""
         sym_upper = gene_symbol.upper()
-        # ``disorder_gene`` has no unique constraint: a disorder linked to the
-        # same gene via >1 association row would fan out the join.  DISTINCT +
-        # COUNT(DISTINCT ...) keep results and ``total`` deduped and aligned.
-        # (Not reproducible at fixture scale — applied defensively.)
-        rows = self._conn.execute(
-            "SELECT DISTINCT dg.orpha_code, d.name "
-            "FROM disorder_gene dg "
-            "JOIN disorder d ON d.orpha_code = dg.orpha_code "
-            "WHERE UPPER(dg.gene_symbol) = ? "
-            "ORDER BY d.name LIMIT ? OFFSET ?",
-            (sym_upper, limit, offset),
-        ).fetchall()
-        total = int(
-            self._conn.execute(
-                "SELECT COUNT(DISTINCT orpha_code) AS n "
-                "FROM disorder_gene WHERE UPPER(gene_symbol) = ?",
-                (sym_upper,),
-            ).fetchone()["n"]
-        )
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT dg.orpha_code, d.name "
+                "FROM disorder_gene dg "
+                "JOIN disorder d ON d.orpha_code = dg.orpha_code "
+                "WHERE UPPER(dg.gene_symbol) = ? "
+                "ORDER BY d.name LIMIT ? OFFSET ?",
+                (sym_upper, limit, offset),
+            ).fetchall()
+            total = int(
+                conn.execute(
+                    "SELECT COUNT(DISTINCT orpha_code) AS n "
+                    "FROM disorder_gene WHERE UPPER(gene_symbol) = ?",
+                    (sym_upper,),
+                ).fetchone()["n"]
+            )
         results = [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in rows]
         return {"results": results, "total": total, "limit": limit, "offset": offset}
 
@@ -269,50 +353,40 @@ class OrphanetRepository:
 
     def get_phenotypes(self, code: str, frequency: str | None = None) -> list[dict[str, Any]]:
         """Return HPO phenotype rows; optional ``frequency`` label filter."""
-        if frequency is not None:
-            rows = self._conn.execute(
-                "SELECT hpo_id, hpo_term, frequency, diagnostic_criteria "
-                "FROM phenotype WHERE orpha_code = ? AND frequency = ? ORDER BY hpo_id",
-                (code, frequency),
-            ).fetchall()
-        else:
-            rows = self._conn.execute(
-                "SELECT hpo_id, hpo_term, frequency, diagnostic_criteria "
-                "FROM phenotype WHERE orpha_code = ? ORDER BY hpo_id",
-                (code,),
-            ).fetchall()
-        return [
-            {
-                "hpo_id": r["hpo_id"],
-                "hpo_term": r["hpo_term"],
-                "frequency": r["frequency"],
-                "diagnostic_criteria": r["diagnostic_criteria"],
-            }
-            for r in rows
-        ]
+        with self._connection() as conn:
+            if frequency is not None:
+                rows = conn.execute(
+                    "SELECT hpo_id, hpo_term, frequency, diagnostic_criteria "
+                    "FROM phenotype WHERE orpha_code = ? AND frequency = ? ORDER BY hpo_id",
+                    (code, frequency),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT hpo_id, hpo_term, frequency, diagnostic_criteria "
+                    "FROM phenotype WHERE orpha_code = ? ORDER BY hpo_id",
+                    (code,),
+                ).fetchall()
+        return [dict(r) for r in rows]
 
     def find_disorders_by_phenotype(
         self, hpo_id: str, limit: int = 50, offset: int = 0
     ) -> dict[str, Any]:
         """Find disorders annotated with ``hpo_id``; paginated envelope."""
-        # ``phenotype`` has no unique constraint: a disorder annotated with the
-        # same HPO id via >1 row would fan out the join.  DISTINCT +
-        # COUNT(DISTINCT ...) keep results and ``total`` deduped and aligned.
-        # (Not reproducible at fixture scale — applied defensively.)
-        rows = self._conn.execute(
-            "SELECT DISTINCT p.orpha_code, d.name "
-            "FROM phenotype p "
-            "JOIN disorder d ON d.orpha_code = p.orpha_code "
-            "WHERE p.hpo_id = ? "
-            "ORDER BY d.name LIMIT ? OFFSET ?",
-            (hpo_id, limit, offset),
-        ).fetchall()
-        total = int(
-            self._conn.execute(
-                "SELECT COUNT(DISTINCT orpha_code) AS n FROM phenotype WHERE hpo_id = ?",
-                (hpo_id,),
-            ).fetchone()["n"]
-        )
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT p.orpha_code, d.name "
+                "FROM phenotype p "
+                "JOIN disorder d ON d.orpha_code = p.orpha_code "
+                "WHERE p.hpo_id = ? "
+                "ORDER BY d.name LIMIT ? OFFSET ?",
+                (hpo_id, limit, offset),
+            ).fetchall()
+            total = int(
+                conn.execute(
+                    "SELECT COUNT(DISTINCT orpha_code) AS n FROM phenotype WHERE hpo_id = ?",
+                    (hpo_id,),
+                ).fetchone()["n"]
+            )
         results = [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in rows]
         return {"results": results, "total": total, "limit": limit, "offset": offset}
 
@@ -320,25 +394,27 @@ class OrphanetRepository:
 
     def get_prevalence(self, code: str) -> list[dict[str, Any]]:
         """Return prevalence records for a disorder."""
-        rows = self._conn.execute(
-            "SELECT prevalence_type, prevalence_class, val_moy, geographic, "
-            "qualification, validation_status, source "
-            "FROM prevalence WHERE orpha_code = ? ORDER BY prevalence_type",
-            (code,),
-        ).fetchall()
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT prevalence_type, prevalence_class, val_moy, geographic, "
+                "qualification, validation_status, source "
+                "FROM prevalence WHERE orpha_code = ? ORDER BY prevalence_type",
+                (code,),
+            ).fetchall()
         return [dict(r) for r in rows]
 
     # -- natural history -------------------------------------------------------
 
     def get_natural_history(self, code: str) -> dict[str, Any]:
         """Return ``{age_of_onset: [{onset}], inheritance: [{inheritance}]}``."""
-        onset_rows = self._conn.execute(
-            "SELECT onset FROM age_of_onset WHERE orpha_code = ? ORDER BY onset", (code,)
-        ).fetchall()
-        inh_rows = self._conn.execute(
-            "SELECT inheritance FROM inheritance WHERE orpha_code = ? ORDER BY inheritance",
-            (code,),
-        ).fetchall()
+        with self._connection() as conn:
+            onset_rows = conn.execute(
+                "SELECT onset FROM age_of_onset WHERE orpha_code = ? ORDER BY onset", (code,)
+            ).fetchall()
+            inh_rows = conn.execute(
+                "SELECT inheritance FROM inheritance WHERE orpha_code = ? ORDER BY inheritance",
+                (code,),
+            ).fetchall()
         return {
             "age_of_onset": [{"onset": r["onset"]} for r in onset_rows],
             "inheritance": [{"inheritance": r["inheritance"]} for r in inh_rows],
@@ -348,34 +424,33 @@ class OrphanetRepository:
 
     def get_disability(self, code: str) -> list[dict[str, Any]]:
         """Return functional consequence records for a disorder."""
-        rows = self._conn.execute(
-            "SELECT annotation, frequency, temporality, severity "
-            "FROM disability WHERE orpha_code = ? ORDER BY annotation",
-            (code,),
-        ).fetchall()
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT annotation, frequency, temporality, severity "
+                "FROM disability WHERE orpha_code = ? ORDER BY annotation",
+                (code,),
+            ).fetchall()
         return [dict(r) for r in rows]
 
     # -- classification --------------------------------------------------------
 
     def get_classification(self, code: str) -> dict[str, Any]:
         """Return ``{parents, children}`` from ``classification_edge`` with names."""
-        # ``classification_edge`` has no unique constraint: the same parent→child
-        # edge asserted in multiple specialty trees yields duplicate rows, so we
-        # DISTINCT over the projected (code, name) pair.
-        parent_rows = self._conn.execute(
-            "SELECT DISTINCT e.parent_code AS orpha_code, d.name "
-            "FROM classification_edge e "
-            "LEFT JOIN disorder d ON d.orpha_code = e.parent_code "
-            "WHERE e.orpha_code = ? ORDER BY d.name",
-            (code,),
-        ).fetchall()
-        child_rows = self._conn.execute(
-            "SELECT DISTINCT e.orpha_code, d.name "
-            "FROM classification_edge e "
-            "LEFT JOIN disorder d ON d.orpha_code = e.orpha_code "
-            "WHERE e.parent_code = ? ORDER BY d.name",
-            (code,),
-        ).fetchall()
+        with self._connection() as conn:
+            parent_rows = conn.execute(
+                "SELECT DISTINCT e.parent_code AS orpha_code, d.name "
+                "FROM classification_edge e "
+                "LEFT JOIN disorder d ON d.orpha_code = e.parent_code "
+                "WHERE e.orpha_code = ? ORDER BY d.name",
+                (code,),
+            ).fetchall()
+            child_rows = conn.execute(
+                "SELECT DISTINCT e.orpha_code, d.name "
+                "FROM classification_edge e "
+                "LEFT JOIN disorder d ON d.orpha_code = e.orpha_code "
+                "WHERE e.parent_code = ? ORDER BY d.name",
+                (code,),
+            ).fetchall()
         return {
             "parents": [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in parent_rows],
             "children": [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in child_rows],
@@ -383,40 +458,42 @@ class OrphanetRepository:
 
     def get_ancestors(self, code: str, limit: int = 200, offset: int = 0) -> dict[str, Any]:
         """Transitive ancestors from the closure table (self excluded); paginated."""
-        rows = self._conn.execute(
-            "SELECT c.ancestor_code AS orpha_code, d.name "
-            "FROM classification_closure c "
-            "LEFT JOIN disorder d ON d.orpha_code = c.ancestor_code "
-            "WHERE c.orpha_code = ? AND c.ancestor_code != ? "
-            "ORDER BY d.name LIMIT ? OFFSET ?",
-            (code, code, limit, offset),
-        ).fetchall()
-        total = int(
-            self._conn.execute(
-                "SELECT COUNT(*) AS n FROM classification_closure "
-                "WHERE orpha_code = ? AND ancestor_code != ?",
-                (code, code),
-            ).fetchone()["n"]
-        )
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT c.ancestor_code AS orpha_code, d.name "
+                "FROM classification_closure c "
+                "LEFT JOIN disorder d ON d.orpha_code = c.ancestor_code "
+                "WHERE c.orpha_code = ? AND c.ancestor_code != ? "
+                "ORDER BY d.name LIMIT ? OFFSET ?",
+                (code, code, limit, offset),
+            ).fetchall()
+            total = int(
+                conn.execute(
+                    "SELECT COUNT(*) AS n FROM classification_closure "
+                    "WHERE orpha_code = ? AND ancestor_code != ?",
+                    (code, code),
+                ).fetchone()["n"]
+            )
         results = [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in rows]
         return {"results": results, "total": total, "limit": limit, "offset": offset}
 
     def get_descendants(self, code: str, limit: int = 200, offset: int = 0) -> dict[str, Any]:
         """Transitive descendants from the closure table (self excluded); paginated."""
-        rows = self._conn.execute(
-            "SELECT c.orpha_code, d.name "
-            "FROM classification_closure c "
-            "LEFT JOIN disorder d ON d.orpha_code = c.orpha_code "
-            "WHERE c.ancestor_code = ? AND c.orpha_code != ? "
-            "ORDER BY d.name LIMIT ? OFFSET ?",
-            (code, code, limit, offset),
-        ).fetchall()
-        total = int(
-            self._conn.execute(
-                "SELECT COUNT(*) AS n FROM classification_closure "
-                "WHERE ancestor_code = ? AND orpha_code != ?",
-                (code, code),
-            ).fetchone()["n"]
-        )
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT c.orpha_code, d.name "
+                "FROM classification_closure c "
+                "LEFT JOIN disorder d ON d.orpha_code = c.orpha_code "
+                "WHERE c.ancestor_code = ? AND c.orpha_code != ? "
+                "ORDER BY d.name LIMIT ? OFFSET ?",
+                (code, code, limit, offset),
+            ).fetchall()
+            total = int(
+                conn.execute(
+                    "SELECT COUNT(*) AS n FROM classification_closure "
+                    "WHERE ancestor_code = ? AND orpha_code != ?",
+                    (code, code),
+                ).fetchone()["n"]
+            )
         results = [{"orpha_code": r["orpha_code"], "name": r["name"]} for r in rows]
         return {"results": results, "total": total, "limit": limit, "offset": offset}

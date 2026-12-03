@@ -33,10 +33,15 @@ def get_orphanet_service() -> OrphanetService:
     return _service
 
 
-def reset_orphanet_service() -> None:
-    """Drop the cached service so the next call re-opens the repository."""
+def reset_orphanet_service(*, close: bool = True) -> None:
+    """Drop the cached service so the next call re-opens; optionally close the old repo."""
     global _service
-    _service = None
+    previous, _service = _service, None
+    if previous is not None and close:
+        repo = getattr(previous, "_repo", None)
+        close_fn = getattr(repo, "close", None)
+        if callable(close_fn):
+            close_fn()
 
 
 def set_orphanet_service(service: OrphanetService | None) -> None:

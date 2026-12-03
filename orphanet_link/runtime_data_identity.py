@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
@@ -30,6 +31,9 @@ _RELEASE_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _MUTABLE_RELEASE_TAGS = frozenset({"latest", "main", "master", "head", "stable", "current"})
 _SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
 _CHUNK = 1024 * 1024
+_SHA256_STAT_CACHE: dict[tuple[str, int, int, int, int, int], tuple[int, str]] = {}
+_SHA256_STAT_CACHE_LOCK = threading.Lock()
+_SHA256_STAT_CACHE_MAX = 64
 
 
 class RuntimeDataIdentityError(ValueError):
@@ -126,6 +130,29 @@ def _measure(path: Path) -> tuple[int, str]:
     return size, digest.hexdigest()
 
 
+def _stat_key(path: Path) -> tuple[str, int, int, int, int, int]:
+    try:
+        st = path.stat()
+    except OSError as exc:
+        raise RuntimeDataIdentityError("database file is unreadable") from exc
+    return (str(path), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+def _measure_cached(path: Path) -> tuple[int, str]:
+    key = _stat_key(path)
+    with _SHA256_STAT_CACHE_LOCK:
+        cached = _SHA256_STAT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    result = _measure(path)
+    if _stat_key(path) == key:
+        with _SHA256_STAT_CACHE_LOCK:
+            if len(_SHA256_STAT_CACHE) >= _SHA256_STAT_CACHE_MAX:
+                _SHA256_STAT_CACHE.clear()
+            _SHA256_STAT_CACHE[key] = result
+    return result
+
+
 def build_identity_manifest(
     root: Path, *, release_tag: str, bundle_sha256: str, database: str
 ) -> dict[str, Any]:
@@ -202,7 +229,7 @@ def verify_runtime_identity(root: Path, *, database: str) -> dict[str, str]:
         raise RuntimeDataIdentityError("database size_bytes must be a non-negative integer")
     expected_digest = _validated_sha256(entry["sha256"], "database sha256")
 
-    size, digest = _measure(_regular_file(resolved_root, relative))
+    size, digest = _measure_cached(_regular_file(resolved_root, relative))
     if size != expected_size or digest != expected_digest:
         raise RuntimeDataIdentityError("materialized database does not match its identity manifest")
     if canonical_json_bytes(_load_manifest(resolved_root)) != canonical_json_bytes(manifest):

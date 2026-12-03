@@ -17,7 +17,17 @@ from typing import TYPE_CHECKING, Any
 from orphanet_link.exceptions import DataUnavailableError, DownloadError
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from orphanet_link.config import OrphanetDataConfig
+
+
+def _db_stat(path: Path) -> tuple[int, int, int, int, int] | None:
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
 async def bootstrap_data(config: OrphanetDataConfig, logger: Any) -> None:
@@ -31,10 +41,14 @@ async def bootstrap_data(config: OrphanetDataConfig, logger: Any) -> None:
         logger.info("orphanet_data_bootstrap_disabled")
         return
 
+    from orphanet_link.mcp.service_adapters import reset_orphanet_service
     from orphanet_link.services.data_resolver import ensure_database
 
     try:
+        before = _db_stat(config.db_path)
         path = await asyncio.to_thread(ensure_database, config)
+        if _db_stat(path) != before:
+            reset_orphanet_service(close=False)
         logger.info("orphanet_data_ready", db_file=path.name)
     except (DataUnavailableError, DownloadError, OSError) as exc:
         # Log only the exception class: str(exc) can carry upstream body text / control
@@ -44,6 +58,7 @@ async def bootstrap_data(config: OrphanetDataConfig, logger: Any) -> None:
 
 async def _refresh_loop(config: OrphanetDataConfig, logger: Any) -> None:
     """Periodically call ensure_database to pick up a freshly published release."""
+    from orphanet_link.mcp.service_adapters import reset_orphanet_service
     from orphanet_link.services.data_resolver import ensure_database
 
     interval = config.refresh_interval_hours * 3600
@@ -51,7 +66,10 @@ async def _refresh_loop(config: OrphanetDataConfig, logger: Any) -> None:
         jitter = random.uniform(0, config.refresh_jitter_seconds)  # noqa: S311
         await asyncio.sleep(interval + jitter)
         try:
+            before = _db_stat(config.db_path)
             path = await asyncio.to_thread(ensure_database, config)
+            if _db_stat(path) != before:
+                reset_orphanet_service(close=False)
             logger.debug("orphanet_data_refresh_checked", db_file=path.name)
         except (DataUnavailableError, DownloadError, OSError) as exc:
             # Log only the exception class (see bootstrap_data): never str(exc).

@@ -1,5 +1,5 @@
 .PHONY: help install lock upgrade sync \
-        format format-check lint lint-ci lint-fix lint-loc lint-readme \
+        format format-check lint lint-ci lint-fix lint-loc lint-readme lint-all \
         typecheck test test-fast test-unit test-integration test-cov \
         check check-action-pins ci-local precommit clean verify-deploy \
         data data-refresh data-status dev mcp-serve \
@@ -67,6 +67,8 @@ check: format lint ## Format and lint
 
 check-action-pins: ## Require GitHub Actions to use audited full commit SHAs
 	uv run python scripts/check_github_action_pins.py
+
+lint-all: format-check lint-ci lint-loc lint-readme typecheck check-action-pins ## Run all static checks without pytest
 
 ci-local: format-check lint-ci lint-loc lint-readme typecheck check-action-pins test-fast ## Fast local CI-equivalent checks
 

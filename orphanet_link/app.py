@@ -13,6 +13,7 @@ from orphanet_link import __version__
 from orphanet_link.buildinfo import build_info
 from orphanet_link.config import settings
 from orphanet_link.logging_config import configure_logging
+from orphanet_link.mcp.service_adapters import reset_orphanet_service
 from orphanet_link.runtime_data_identity import (
     RuntimeDataIdentityError,
     verify_runtime_identity,
@@ -68,6 +69,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         yield
     finally:
         await stop_refresh_scheduler(refresh_task)
+        reset_orphanet_service()
         logger.info("orphanet-link shutting down")
 
 

@@ -67,6 +67,7 @@ services:
       - ORPHANET_LINK_TRANSPORT=unified
       - ORPHANET_LINK_MCP_PATH=/mcp
       - 'ORPHANET_LINK_ALLOWED_HOSTS=["localhost","127.0.0.1","::1","orphanet-link.genefoundry.org"]'
+      - 'ORPHANET_LINK_ALLOWED_ORIGINS=["https://orphanet-link.genefoundry.org"]'
       - ORPHANET_LINK_LOG_LEVEL=${LOG_LEVEL_API:-INFO}
       - ORPHANET_LINK_LOG_FORMAT=json
       - ORPHANET_LINK_DATA__DATA_DIR=/data/data-1.3.42-4.1.8-2025-03-03-r20260623T075350Z-r3

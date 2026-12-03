@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from importlib.metadata import version
 from typing import Any
 
@@ -14,14 +15,22 @@ from orphanet_link.server_manager import create_unified_app
 
 
 @pytest.fixture
-def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    from orphanet_link.mcp import service_adapters
+
+    saved = service_adapters._service
+    service_adapters._service = None
     monkeypatch.setattr(
         settings,
         "allowed_hosts",
         ["localhost", "127.0.0.1", "::1", "orphanet-link.genefoundry.org"],
     )
     monkeypatch.setattr(settings, "allowed_origins", ["https://genefoundry.org"])
-    return TestClient(create_unified_app(), raise_server_exceptions=False)
+    try:
+        yield TestClient(create_unified_app(), raise_server_exceptions=False)
+    finally:
+        service_adapters.reset_orphanet_service()
+        service_adapters._service = saved
 
 
 def test_fastmcp_strict_guard_is_installed(client: TestClient) -> None:
