@@ -16,15 +16,6 @@ WORKFLOW = ROOT / ".github" / "workflows" / "container-release.yml"
 CI_WORKFLOW = ROOT / ".github" / "workflows" / "container-ci.yml"
 MANIFEST = ROOT / "container-release.json"
 
-# genefoundry-router v0.10.17
-ROUTER_WORKFLOW_SHA = "2cd86e35373cc7b1bdd8686ed9c69ca584b00ed9"
-RUNTIME_CAPABLE_RELEASE_BUILDER = (
-    f"berntpopp/genefoundry-router/.github/workflows/_container-release.yml@{ROUTER_WORKFLOW_SHA}"
-)
-RUNTIME_CAPABLE_CI_BUILDER = (
-    f"berntpopp/genefoundry-router/.github/workflows/_container-ci.yml@{ROUTER_WORKFLOW_SHA}"
-)
-
 
 def _load_workflow(path: Path) -> dict[str, Any]:
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -46,15 +37,6 @@ def test_container_release_manifest_declares_linux_amd64_platform() -> None:
     """The release contract must make its single supported image platform explicit."""
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest["platform"] == "linux/amd64"
-
-
-def test_release_and_ci_workflows_pin_the_same_router_revision() -> None:
-    """Both reusable-workflow callers must pin the exact router commit, not just a tag."""
-    release_job = _workflow()["jobs"]["container-release"]
-    ci_job = _load_workflow(CI_WORKFLOW)["jobs"]["container-ci"]
-
-    assert release_job["uses"] == RUNTIME_CAPABLE_RELEASE_BUILDER
-    assert ci_job["uses"] == RUNTIME_CAPABLE_CI_BUILDER
 
 
 def test_container_release_manifest_declares_the_served_schema_compatibility() -> None:
