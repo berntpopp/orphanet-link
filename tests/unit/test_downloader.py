@@ -100,6 +100,26 @@ def test_download_file_304_reuses_cached(config: OrphanetDataConfig) -> None:
 
 
 @respx.mock
+def test_download_file_refetches_when_the_cached_file_is_gone(config: OrphanetDataConfig) -> None:
+    """A 304 for a deleted file would silently drop the product from the build."""
+    filename = "en_product4.xml"
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if "If-None-Match" in request.headers:
+            return httpx.Response(304)
+        return httpx.Response(200, text="<JDBOR/>", headers={"ETag": '"v1"'})
+
+    respx.get(_url(config, filename)).mock(side_effect=answer)
+    first = download_file(config, "product4", filename)
+    assert first.path is not None
+    first.path.unlink()
+
+    again = download_file(config, "product4", filename)
+    assert again.path is not None and again.path.exists()
+    assert again.not_modified is False
+
+
+@respx.mock
 def test_download_file_500_raises_download_error(config: OrphanetDataConfig) -> None:
     filename = "en_product1.xml"
     url = _url(config, filename)

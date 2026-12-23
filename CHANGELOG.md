@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-23
+
+### Fixed
+
+- Parse the `NJDBOR` XML layout Orphadata switched to on 2026-12-14. The old parsers read it as empty, so the scheduled data build failed with a `TypeError` on the missing release stamp.
+- Fail the build when a source file yields no rows or carries no release stamp, instead of producing a partly empty database.
+- `find_diseases_by_phenotype` no longer lists disorders for which Orphanet records the phenotype as `Excluded (0%)`.
+- Refetch a source file that is missing on disk instead of sending cached validators and accepting a `304`.
+- A failed background refresh no longer aborts startup or stops the refresh loop.
+
+### Changed
+
+- Adopt `genefoundry-core` 0.2.1 (installed from a commit-pinned URL), refresh the locked dependencies and bump `github/codeql-action` to v4.39.6.
+
 ## [0.10.3] - 2026-12-03
 
 ### Changed

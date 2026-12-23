@@ -43,12 +43,22 @@ def parse(path: str | Path) -> Ages:
         if not code:
             continue
 
-        for onset_el in disorder.findall("AverageAgeOfOnsetList/AverageAgeOfOnset"):
+        for onset_el in c.children(
+            disorder,
+            "AverageAgeOfOnsetList/AverageAgeOfOnset",
+            "DisorderAverageAgeOfOnsetAssociationList/DisorderAverageAgeOfOnsetAssociation/"
+            "AverageAgeOfOnset",
+        ):
             name_el = onset_el.find("Name")
             if name_el is not None and name_el.text and name_el.text.strip():
                 result.onsets.append((code, name_el.text.strip()))
 
-        for inh_el in disorder.findall("TypeOfInheritanceList/TypeOfInheritance"):
+        for inh_el in c.children(
+            disorder,
+            "TypeOfInheritanceList/TypeOfInheritance",
+            "DisorderTypeOfInheritanceAssociationList/DisorderTypeOfInheritanceAssociation/"
+            "TypeOfInheritance",
+        ):
             name_el = inh_el.find("Name")
             if name_el is not None and name_el.text and name_el.text.strip():
                 result.inheritance.append((code, name_el.text.strip()))

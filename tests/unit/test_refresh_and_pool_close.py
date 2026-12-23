@@ -11,7 +11,7 @@ import pytest
 
 from orphanet_link.config import OrphanetDataConfig
 from orphanet_link.data.repository import OrphanetRepository
-from orphanet_link.exceptions import DataUnavailableError
+from orphanet_link.exceptions import BuildError, DataUnavailableError
 from orphanet_link.logging_config import configure_logging
 from orphanet_link.mcp import service_adapters
 from orphanet_link.services import data_resolver, refresh
@@ -123,3 +123,28 @@ def test_pool_close_wakes_blocked_waiters_without_hanging(db_path: Path) -> None
         assert not t.is_alive()
 
     assert len(waiter_errors) == 2
+
+
+async def test_build_failure_is_non_fatal_to_bootstrap_and_refresh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A BuildError must neither abort startup nor end the refresh task for good."""
+    calls = 0
+
+    def fail(_cfg: OrphanetDataConfig) -> Path:
+        nonlocal calls
+        calls += 1
+        raise BuildError
+
+    monkeypatch.setattr(data_resolver, "ensure_database", fail)
+    cfg = OrphanetDataConfig(data_dir=tmp_path, auto_bootstrap=True, refresh_jitter_seconds=0)
+    await refresh.bootstrap_data(cfg, configure_logging())
+
+    async def two_ticks(_delay: float) -> None:
+        if calls == 3:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr(refresh.asyncio, "sleep", two_ticks)
+    with pytest.raises(asyncio.CancelledError):
+        await refresh._refresh_loop(cfg, configure_logging())
+    assert calls == 3

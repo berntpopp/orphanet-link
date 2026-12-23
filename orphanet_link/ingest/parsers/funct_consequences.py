@@ -33,7 +33,7 @@ def parse(path: str | Path) -> list[dict[str, str | None]]:
             rows.append(
                 {
                     "orpha_code": code,
-                    "annotation": c.named(assoc, "Disability"),
+                    "annotation": c.named(assoc, "Disability", "DisabilityThesaurus"),
                     "frequency": c.named(assoc, "FrequenceDisability"),
                     "temporality": c.named(assoc, "TemporalityDisability"),
                     "severity": c.named(assoc, "SeverityDisability"),

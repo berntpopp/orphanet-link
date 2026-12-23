@@ -1,0 +1,274 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 08:15:36" version="1.14 [2026-11-03]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_11_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="6828">
+    <Disorder id=":400532" class="Disorder">
+      <Name lang="en">Glycogen storage disease due to acid maltase deficiency</Name>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+      </DisorderType>
+      <DisorderPrevalenceAssociationList count="14">
+        <DisorderPrevalenceAssociation id=":400635" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":366690" class="Prevalence">
+            <PrevalenceType id=":569" class="PrevalenceType">
+              <Name lang="en">Prevalence at birth</Name>
+            </PrevalenceType>
+            <AverageValue>0.8</AverageValue>
+            <CaseNumber/>
+            <FamilyNumber/>
+            <OrphanetCalculation>true</OrphanetCalculation>
+            <ExpertValidation/>
+            <PrevalenceContinent id=":366552" class="PrevalenceContinent">
+              <Name lang="en">Europe</Name>
+            </PrevalenceContinent>
+            <PrevalenceExternalReferenceSourceAssociationList count="0">
+            </PrevalenceExternalReferenceSourceAssociationList>
+            <PrevalenceClass id=":451" class="PrevalenceClass">
+              <Name lang="en">1-9 / 1 000 000</Name>
+            </PrevalenceClass>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+        <DisorderPrevalenceAssociation id=":400647" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":395838" class="Prevalence">
+            <PrevalenceType id=":569" class="PrevalenceType">
+              <Name lang="en">Prevalence at birth</Name>
+            </PrevalenceType>
+            <AverageValue>4.8</AverageValue>
+            <CaseNumber/>
+            <FamilyNumber/>
+            <OrphanetCalculation/>
+            <ExpertValidation/>
+            <PrevalenceExternalReferenceSourceAssociationList count="1">
+              <PrevalenceExternalReferenceSourceAssociation id=":395839" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>33239050</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+            <PrevalenceClass id=":441" class="PrevalenceClass">
+              <Name lang="en">1-9 / 100 000</Name>
+            </PrevalenceClass>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+        <DisorderPrevalenceAssociation id=":400642" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":366704" class="Prevalence">
+            <Country id=":799" class="GeoCountry">
+              <Name lang="en">AUSTRALIA</Name>
+            </Country>
+            <PrevalenceType id=":569" class="PrevalenceType">
+              <Name lang="en">Prevalence at birth</Name>
+            </PrevalenceType>
+            <AverageValue>0.68</AverageValue>
+            <CaseNumber/>
+            <FamilyNumber/>
+            <OrphanetCalculation/>
+            <ExpertValidation/>
+            <PrevalenceExternalReferenceSourceAssociationList count="1">
+              <PrevalenceExternalReferenceSourceAssociation id=":366705" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>9918480</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+            <PrevalenceClass id=":451" class="PrevalenceClass">
+              <Name lang="en">1-9 / 1 000 000</Name>
+            </PrevalenceClass>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+        <DisorderPrevalenceAssociation id=":400643" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":366706" class="Prevalence">
+            <Country id=":913" class="GeoCountry">
+              <Name lang="en">CHINA</Name>
+            </Country>
+            <PrevalenceType id=":569" class="PrevalenceType">
+              <Name lang="en">Prevalence at birth</Name>
+            </PrevalenceType>
+            <AverageValue>2.0</AverageValue>
+            <CaseNumber/>
+            <FamilyNumber/>
+            <OrphanetCalculation/>
+            <ExpertValidation/>
+            <PrevalenceExternalReferenceSourceAssociationList count="1">
+              <PrevalenceExternalReferenceSourceAssociation id=":366707" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>3106710</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+            <PrevalenceClass id=":441" class="PrevalenceClass">
+              <Name lang="en">1-9 / 100 000</Name>
+            </PrevalenceClass>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+      </DisorderPrevalenceAssociationList>
+      <OrphaCode>365</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=365</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+    <Disorder id=":409007" class="Disorder">
+      <Name lang="en">Waardenburg syndrome type 2</Name>
+      <DisorderType id=":370" class="DisorderType">
+        <Name lang="en">Clinical subtype</Name>
+      </DisorderType>
+      <DisorderPrevalenceAssociationList count="2">
+        <DisorderPrevalenceAssociation id=":409040" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":394979" class="Prevalence">
+            <PrevalenceType id=":571" class="PrevalenceType">
+              <Name lang="en">Point prevalence</Name>
+            </PrevalenceType>
+            <AverageValue/>
+            <CaseNumber/>
+            <FamilyNumber/>
+            <OrphanetCalculation/>
+            <ExpertValidation/>
+            <PrevalenceContinent id=":366566" class="PrevalenceContinent">
+              <Name lang="en">Worldwide</Name>
+            </PrevalenceContinent>
+            <PrevalenceExternalReferenceSourceAssociationList count="2">
+              <PrevalenceExternalReferenceSourceAssociation id=":394981" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>19938076</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+              <PrevalenceExternalReferenceSourceAssociation id=":394980" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>9158138</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+            <PrevalenceClass id=":439" class="PrevalenceClass">
+              <Name lang="en">&lt;1 / 1 000 000</Name>
+            </PrevalenceClass>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+        <DisorderPrevalenceAssociation id=":409039" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":367854" class="Prevalence">
+            <PrevalenceType id=":567" class="PrevalenceType">
+              <Name lang="en">Family(ies)</Name>
+            </PrevalenceType>
+            <AverageValue/>
+            <CaseNumber/>
+            <FamilyNumber>3</FamilyNumber>
+            <OrphanetCalculation/>
+            <ExpertValidation/>
+            <PrevalenceContinent id=":366566" class="PrevalenceContinent">
+              <Name lang="en">Worldwide</Name>
+            </PrevalenceContinent>
+            <PrevalenceExternalReferenceSourceAssociationList count="2">
+              <PrevalenceExternalReferenceSourceAssociation id=":367856" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>19938076</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+              <PrevalenceExternalReferenceSourceAssociation id=":367855" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>9158138</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+      </DisorderPrevalenceAssociationList>
+      <OrphaCode>895</OrphaCode>
+      <DisorderGroup id=":398" class="DisorderGroup">
+        <Name lang="en">Subtype of disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=895</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+    <Disorder id=":438340" class="Disorder">
+      <Name lang="en">Multiple epiphyseal dysplasia-macrocephaly-facial dysmorphism syndrome</Name>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+      </DisorderType>
+      <DisorderPrevalenceAssociationList count="2">
+        <DisorderPrevalenceAssociation id=":438360" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":379888" class="Prevalence">
+            <PrevalenceType id=":571" class="PrevalenceType">
+              <Name lang="en">Point prevalence</Name>
+            </PrevalenceType>
+            <AverageValue/>
+            <CaseNumber/>
+            <FamilyNumber/>
+            <OrphanetCalculation>true</OrphanetCalculation>
+            <ExpertValidation/>
+            <PrevalenceContinent id=":366566" class="PrevalenceContinent">
+              <Name lang="en">Worldwide</Name>
+            </PrevalenceContinent>
+            <PrevalenceExternalReferenceSourceAssociationList count="2">
+              <PrevalenceExternalReferenceSourceAssociation id=":379889" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>11389160</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+              <PrevalenceExternalReferenceSourceAssociation id=":379890" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>9689990</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+            <PrevalenceClass id=":439" class="PrevalenceClass">
+              <Name lang="en">&lt;1 / 1 000 000</Name>
+            </PrevalenceClass>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+        <DisorderPrevalenceAssociation id=":438359" class="DisorderPrevalenceAssociation">
+          <Prevalence id=":379885" class="Prevalence">
+            <PrevalenceType id=":565" class="PrevalenceType">
+              <Name lang="en">Case(s)</Name>
+            </PrevalenceType>
+            <AverageValue/>
+            <CaseNumber>4</CaseNumber>
+            <FamilyNumber/>
+            <OrphanetCalculation/>
+            <ExpertValidation>true</ExpertValidation>
+            <PrevalenceContinent id=":366566" class="PrevalenceContinent">
+              <Name lang="en">Worldwide</Name>
+            </PrevalenceContinent>
+            <PrevalenceExternalReferenceSourceAssociationList count="2">
+              <PrevalenceExternalReferenceSourceAssociation id=":379887" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>9689990</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+              <PrevalenceExternalReferenceSourceAssociation id=":379886" class="PrevalenceExternalReferenceSourceAssociation">
+                <Reference>11389160</Reference>
+                <ExternalReferenceSource id=":366592" class="ExternalReferenceSource">
+                  <Source>PMID</Source>
+                </ExternalReferenceSource>
+              </PrevalenceExternalReferenceSourceAssociation>
+            </PrevalenceExternalReferenceSourceAssociationList>
+          </Prevalence>
+        </DisorderPrevalenceAssociation>
+      </DisorderPrevalenceAssociationList>
+      <OrphaCode>166024</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=166024</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>

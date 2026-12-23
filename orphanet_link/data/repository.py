@@ -371,19 +371,19 @@ class OrphanetRepository:
     def find_disorders_by_phenotype(
         self, hpo_id: str, limit: int = 50, offset: int = 0
     ) -> dict[str, Any]:
-        """Find disorders annotated with ``hpo_id``; paginated envelope."""
+        """Find disorders showing ``hpo_id`` (never ``Excluded (0%)``); paginated envelope."""
         with self._connection() as conn:
             rows = conn.execute(
-                "SELECT DISTINCT p.orpha_code, d.name "
-                "FROM phenotype p "
+                "SELECT DISTINCT p.orpha_code, d.name FROM phenotype p "
                 "JOIN disorder d ON d.orpha_code = p.orpha_code "
-                "WHERE p.hpo_id = ? "
+                "WHERE p.hpo_id = ? AND p.frequency IS NOT 'Excluded (0%)' "
                 "ORDER BY d.name LIMIT ? OFFSET ?",
                 (hpo_id, limit, offset),
             ).fetchall()
             total = int(
                 conn.execute(
-                    "SELECT COUNT(DISTINCT orpha_code) AS n FROM phenotype WHERE hpo_id = ?",
+                    "SELECT COUNT(DISTINCT orpha_code) AS n FROM phenotype "
+                    "WHERE hpo_id = ? AND frequency IS NOT 'Excluded (0%)'",
                     (hpo_id,),
                 ).fetchone()["n"]
             )

@@ -154,7 +154,9 @@ def download_file(
         max_seconds=config.max_download_seconds,
     )
 
-    if not force:
+    # Validators only describe a file we still hold: without it a 304 leaves no path, and
+    # the caller would build an index that silently lacks the whole product.
+    if not force and dest.exists():
         cached = _read_cache(config).get(url, {})
         if cached.get("etag"):
             headers["If-None-Match"] = str(cached["etag"])
@@ -170,7 +172,7 @@ def download_file(
                 logger.debug("not_modified key=%s url=%s", key, url)
                 return DownloadResult(
                     key=key,
-                    path=dest if dest.exists() else None,
+                    path=dest,
                     etag=headers.get("If-None-Match"),
                     last_modified=headers.get("If-Modified-Since"),
                     not_modified=True,

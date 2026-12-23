@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from lxml import etree
+
 from . import _common as c
 
 
@@ -22,6 +24,22 @@ class Product1Result:
     xrefs: list[dict[str, str | None]] = field(default_factory=list)
 
 
+#: NJDBOR spells the classic ``DisorderFlag`` values out; keep one vocabulary in the index.
+_ATTRIBUTE_FLAG = {"Historical entity": "512", "Head of classification": "128"}
+
+
+def _flag(disorder: etree._Element) -> str | None:
+    """Return the classic disorder flag value, derived from its NJDBOR spelling if needed."""
+    flag = c.text(disorder, "DisorderFlagList/DisorderFlag/Value")
+    active = c.text(disorder, "Active")
+    if flag is not None or active is None:
+        return flag
+    if active != "true":
+        return "8192"
+    attribute = c.text(disorder, "DisorderAttributeList/DisorderAttribute/Name")
+    return _ATTRIBUTE_FLAG.get(attribute or "", "1")
+
+
 def parse(path: str | Path) -> Product1Result:
     """Parse ``en_product1.xml`` into disorder + xref rows."""
     result = Product1Result()
@@ -30,17 +48,13 @@ def parse(path: str | Path) -> Product1Result:
         if not code:
             continue
 
-        definition = None
-        text_section = disorder.find(
-            "SummaryInformationList/SummaryInformation/TextSectionList/TextSection"
+        definition = c.text(
+            disorder,
+            "SummaryInformationList/SummaryInformation/TextSectionList/TextSection/Contents",
+            "DisorderSummaryInformationAssociationList/DisorderSummaryInformationAssociation/"
+            "SummaryInformation/SummaryInformationTextSectionAssociationList/"
+            "SummaryInformationTextSectionAssociation/TextSection/Contents",
         )
-        if text_section is not None:
-            definition = c.text(text_section, "Contents")
-
-        flag = None
-        flag_el = disorder.find("DisorderFlagList/DisorderFlag")
-        if flag_el is not None:
-            flag = c.text(flag_el, "Value")
 
         result.disorders.append(
             {
@@ -48,8 +62,8 @@ def parse(path: str | Path) -> Product1Result:
                 "name": c.text(disorder, "Name"),
                 "disorder_type": c.named(disorder, "DisorderType"),
                 "disorder_group": c.named(disorder, "DisorderGroup"),
-                "disorder_flag": flag,
-                "expert_link": c.text(disorder, "ExpertLink"),
+                "disorder_flag": _flag(disorder),
+                "expert_link": c.text(disorder, "ExpertLink", "ExpertLinkList/ExpertLink"),
                 "synonyms": [
                     s.text.strip()
                     for s in disorder.findall("SynonymList/Synonym")
@@ -59,14 +73,28 @@ def parse(path: str | Path) -> Product1Result:
             }
         )
 
-        for ext in disorder.findall("ExternalReferenceList/ExternalReference"):
+        for ext in c.children(
+            disorder,
+            "ExternalReferenceList/ExternalReference",
+            "DisorderExternalReferenceSourceAssociationList/"
+            "DisorderExternalReferenceSourceAssociation",
+        ):
             result.xrefs.append(
                 {
                     "orpha_code": code,
-                    "source": c.text(ext, "Source"),
+                    "source": c.text(ext, "Source", "ExternalReferenceSource/Source"),
                     "object_id": c.text(ext, "Reference"),
-                    "mapping_relation": c.relation_code(c.named(ext, "DisorderMappingRelation")),
-                    "icd_relation": c.named(ext, "DisorderMappingICDRelation"),
+                    "mapping_relation": c.relation_code(
+                        c.named(
+                            ext, "DisorderMappingRelation", "DisorderMappingProximityRelationship"
+                        )
+                    ),
+                    "icd_relation": c.named(
+                        ext,
+                        "DisorderMappingICDRelation",
+                        "DisorderMappingICDSpecificityRelationship",
+                    ),
+                    # NJDBOR no longer publishes a validation status: null, never guessed.
                     "validation_status": c.named(ext, "DisorderMappingValidationStatus"),
                     "ref_uri": c.text(ext, "DisorderMappingICDRefUrl"),
                 }

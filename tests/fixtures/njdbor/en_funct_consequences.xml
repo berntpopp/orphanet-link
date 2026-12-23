@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 08:09:21" version="1.14 [2026-11-03]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_11_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="1062">
+    <Disorder id=":400181" class="Disorder">
+      <Name lang="en">Aspartylglucosaminuria</Name>
+      <DisabilityDisorderAssociationList count="72">
+        <DisabilityDisorderAssociation id=":1086886" class="DisabilityDisorderAssociation">
+          <Type>Disability</Type>
+          <Defined>true</Defined>
+          <DisabilityThesaurus id=":1108242" class="DisabilityThesaurus">
+            <Name lang="en">Performing vigorous activities (climbing, running, jumping, swimming,...)</Name>
+          </DisabilityThesaurus>
+          <FrequenceDisability id=":376" class="FrequenceDisability">
+            <Name lang="en">Very frequent</Name>
+          </FrequenceDisability>
+          <TemporalityDisability id=":709" class="TemporalityDisability">
+            <Name lang="en">Permanent limitation</Name>
+          </TemporalityDisability>
+          <SeverityDisability id=":627" class="SeverityDisability">
+            <Name lang="en">Low</Name>
+          </SeverityDisability>
+          <LossOfAbility>true</LossOfAbility>
+        </DisabilityDisorderAssociation>
+        <DisabilityDisorderAssociation id=":1086907" class="DisabilityDisorderAssociation">
+          <Type>Disability</Type>
+          <Defined>true</Defined>
+          <DisabilityThesaurus id=":1108350" class="DisabilityThesaurus">
+            <Name lang="en">Engaging in sexual relationships</Name>
+          </DisabilityThesaurus>
+          <FrequenceDisability id=":376" class="FrequenceDisability">
+            <Name lang="en">Very frequent</Name>
+          </FrequenceDisability>
+          <TemporalityDisability id=":709" class="TemporalityDisability">
+            <Name lang="en">Permanent limitation</Name>
+          </TemporalityDisability>
+          <SeverityDisability id=":629" class="SeverityDisability">
+            <Name lang="en">Unspecified</Name>
+          </SeverityDisability>
+          <LossOfAbility>true</LossOfAbility>
+        </DisabilityDisorderAssociation>
+        <DisabilityDisorderAssociation id=":1086921" class="DisabilityDisorderAssociation">
+          <Type>Disability</Type>
+          <Defined>true</Defined>
+          <DisabilityThesaurus id=":1108444" class="DisabilityThesaurus">
+            <Name lang="en">Socializing</Name>
+          </DisabilityThesaurus>
+          <FrequenceDisability id=":378" class="FrequenceDisability">
+            <Name lang="en">Frequent</Name>
+          </FrequenceDisability>
+          <TemporalityDisability id=":709" class="TemporalityDisability">
+            <Name lang="en">Permanent limitation</Name>
+          </TemporalityDisability>
+          <SeverityDisability id=":629" class="SeverityDisability">
+            <Name lang="en">Unspecified</Name>
+          </SeverityDisability>
+          <LossOfAbility>true</LossOfAbility>
+        </DisabilityDisorderAssociation>
+        <DisabilityDisorderAssociation id=":1086917" class="DisabilityDisorderAssociation">
+          <Type>Disability</Type>
+          <Defined>true</Defined>
+          <DisabilityThesaurus id=":1108426" class="DisabilityThesaurus">
+            <Name lang="en">Undertaking a complex/multiple task</Name>
+          </DisabilityThesaurus>
+          <FrequenceDisability id=":376" class="FrequenceDisability">
+            <Name lang="en">Very frequent</Name>
+          </FrequenceDisability>
+          <TemporalityDisability id=":709" class="TemporalityDisability">
+            <Name lang="en">Permanent limitation</Name>
+          </TemporalityDisability>
+          <SeverityDisability id=":629" class="SeverityDisability">
+            <Name lang="en">Unspecified</Name>
+          </SeverityDisability>
+          <LossOfAbility>true</LossOfAbility>
+        </DisabilityDisorderAssociation>
+      </DisabilityDisorderAssociationList>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+      </DisorderType>
+      <DisorderDisabilityAnnotation id=":1109798" class="DisorderDisabilityAnnotation">
+        <ValidationDate>Mon Jul 01 00:00:00 CEST 2019</ValidationDate>
+        <SourceOfValidation>Dr Kimberly GOODSPEED[Expert]</SourceOfValidation>
+        <SpecificManagement>false</SpecificManagement>
+        <DisabilityCategory id=":350" class="DisabilityCategory">
+          <Name lang="en">Activity limitation/participation restriction</Name>
+        </DisabilityCategory>
+      </DisorderDisabilityAnnotation>
+      <OrphaCode>93</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=93</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>

@@ -1,9 +1,13 @@
 """Shared helpers for the Orphadata XML parsers.
 
-All Orphadata files share the ``<JDBOR date= version=>`` root and nest disorders
-under a per-product wrapper list. ``iter_disorders`` streams those item elements
-with ``lxml.iterparse`` and clears them as it goes, so a 50 MB file never lands
-fully in memory.
+Orphadata ships two layouts. The classic one has a ``<JDBOR date= version=>``
+root; since December 2026 the products (the classifications excepted) are exported
+from a new database with an ``<NJDBOR>`` root, renamed elements and
+``...AssociationList`` wrappers. The helpers therefore take alternative paths, and
+each parser names the classic path first and the NJDBOR one second.
+
+``iter_disorders`` streams the item elements with ``lxml.iterparse`` and clears
+them as it goes, so a 50 MB file never lands fully in memory.
 """
 
 from __future__ import annotations
@@ -40,20 +44,27 @@ def iter_disorders(
                 del parent[0]
 
 
-def text(element: etree._Element, tag: str) -> str | None:
-    """Return the stripped text of the (possibly nested) ``tag`` child, or None."""
-    child = element.find(tag)
-    if child is not None and child.text and child.text.strip():
-        return child.text.strip()
+def text(element: etree._Element, *paths: str) -> str | None:
+    """Return the stripped text of the first non-empty ``paths`` child, or None."""
+    for path in paths:
+        child = element.find(path)
+        if child is not None and child.text and child.text.strip():
+            return child.text.strip()
     return None
 
 
-def named(element: etree._Element, tag: str) -> str | None:
-    """Return the ``<Name>`` text inside the ``tag`` child (Orphanet's enum shape)."""
-    child = element.find(f"{tag}/Name")
-    if child is not None and child.text and child.text.strip():
-        return child.text.strip()
-    return None
+def named(element: etree._Element, *paths: str) -> str | None:
+    """Return the ``<Name>`` text inside the first ``paths`` child (Orphanet's enum shape)."""
+    return text(element, *(f"{path}/Name" for path in paths))
+
+
+def children(element: etree._Element, *paths: str) -> list[etree._Element]:
+    """Return the matches of the first path that has any (one layout per file)."""
+    for path in paths:
+        found = element.findall(path)
+        if found:
+            return found
+    return []
 
 
 def relation_code(name: str | None) -> str | None:
@@ -77,11 +88,11 @@ def to_float(value: str | None) -> float | None:
 
 
 def jdbor_stamp(path: str | Path) -> tuple[str | None, str | None]:
-    """Return ``(date, version)`` from the ``<JDBOR>`` root attributes."""
+    """Return ``(date, version)`` from the ``<JDBOR>`` / ``<NJDBOR>`` root attributes."""
     for _event, element in etree.iterparse(
         str(path),
         events=("start",),
-        tag="JDBOR",
+        tag=("JDBOR", "NJDBOR"),
         resolve_entities=False,
         no_network=True,
         load_dtd=False,

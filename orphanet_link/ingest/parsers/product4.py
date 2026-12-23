@@ -11,6 +11,10 @@ from pathlib import Path
 
 from . import _common as c
 
+#: NJDBOR renamed the 100% bucket; the ``frequency`` filter vocabulary is the classic one,
+#: and an unmapped label would make ``Obligate (100%)`` silently match nothing.
+_FREQUENCY_ALIAS = {"Always present (100%)": "Obligate (100%)"}
+
 
 def parse(path: str | Path) -> list[dict[str, str | None]]:
     """Parse ``en_product4.xml`` into HPO disorder association rows.
@@ -28,23 +32,25 @@ def parse(path: str | Path) -> list[dict[str, str | None]]:
         if not code:
             continue
 
-        for assoc in disorder.findall("HPODisorderAssociationList/HPODisorderAssociation"):
-            hpo_id = c.text(assoc, "HPO/HPOId")
+        for assoc in c.children(
+            disorder,
+            "HPODisorderAssociationList/HPODisorderAssociation",
+            "HpoDisorderAssociationList/HpoDisorderAssociation",
+        ):
+            hpo_id = c.text(assoc, "HPO/HPOId", "Hpo/HpoId")
             if not hpo_id:
                 continue
-
-            dc_el = assoc.find("DiagnosticCriteria")
-            diagnostic_criteria: str | None = None
-            if dc_el is not None and dc_el.text and dc_el.text.strip():
-                diagnostic_criteria = dc_el.text.strip()
+            frequency = c.named(assoc, "HPOFrequency", "HpoFrequency")
 
             rows.append(
                 {
                     "orpha_code": code,
                     "hpo_id": hpo_id,
-                    "hpo_term": c.text(assoc, "HPO/HPOTerm"),
-                    "frequency": c.named(assoc, "HPOFrequency"),
-                    "diagnostic_criteria": diagnostic_criteria,
+                    "hpo_term": c.text(assoc, "HPO/HPOTerm", "Hpo/HpoTerm"),
+                    "frequency": _FREQUENCY_ALIAS.get(frequency or "", frequency),
+                    "diagnostic_criteria": c.named(
+                        assoc, "DiagnosticCriteria", "HpoCriteriaList/HpoCriteria"
+                    ),
                 }
             )
     return rows
