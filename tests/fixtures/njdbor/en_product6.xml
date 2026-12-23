@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 08:14:04" version="1.15 [2026-12-13]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_15_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="4272">
+    <Disorder id=":438340" class="Disorder">
+      <Name lang="en">Multiple epiphyseal dysplasia-macrocephaly-facial dysmorphism syndrome</Name>
+      <DisorderGeneAssociationList count="1">
+        <DisorderGeneAssociation id=":781507" class="DisorderGeneAssociation">
+          <Type id=":218" class="DisorderGeneAssociationType">
+            <Name lang="en">Disease-causing germline mutation(s) in</Name>
+          </Type>
+          <Gene id=":665253" class="Gene">
+            <Name lang="en">kinesin family member 7</Name>
+            <Smb>KIF7</Smb>
+            <SynonymSymbolList count="0">
+            </SynonymSymbolList>
+            <SynonymNameList count="1">
+              <SynonymName lang="en">JBTS12</SynonymName>
+            </SynonymNameList>
+            <PreviousSymbolList count="0">
+            </PreviousSymbolList>
+            <PreviousNameList count="0">
+            </PreviousNameList>
+            <GeneType id=":384" class="GeneType">
+              <Name lang="en">gene with protein product</Name>
+            </GeneType>
+            <GeneExternalReferenceSourceAssociationList count="6">
+              <GeneExternalReferenceSourceAssociation id=":705394" class="GeneExternalReferenceSourceAssociation">
+                <Reference>Q2M1P5</Reference>
+                <ExternalReferenceSource id=":366573" class="ExternalReferenceSource">
+                  <Source>SwissProt</Source>
+                </ExternalReferenceSource>
+              </GeneExternalReferenceSourceAssociation>
+              <GeneExternalReferenceSourceAssociation id=":706739" class="GeneExternalReferenceSourceAssociation">
+                <Reference>ENSG00000166813</Reference>
+                <ExternalReferenceSource id=":366569" class="ExternalReferenceSource">
+                  <Source>Ensembl</Source>
+                </ExternalReferenceSource>
+              </GeneExternalReferenceSourceAssociation>
+              <GeneExternalReferenceSourceAssociation id=":717470" class="GeneExternalReferenceSourceAssociation">
+                <Reference>Q2M1P5</Reference>
+                <ExternalReferenceSource id=":366578" class="ExternalReferenceSource">
+                  <Source>Reactome</Source>
+                </ExternalReferenceSource>
+              </GeneExternalReferenceSourceAssociation>
+              <GeneExternalReferenceSourceAssociation id=":705391" class="GeneExternalReferenceSourceAssociation">
+                <Reference>30497</Reference>
+                <ExternalReferenceSource id=":366571" class="ExternalReferenceSource">
+                  <Source>HGNC</Source>
+                </ExternalReferenceSource>
+              </GeneExternalReferenceSourceAssociation>
+            </GeneExternalReferenceSourceAssociationList>
+            <Locus id=":652583" class="Locus">
+              <Name>15q26.1</Name>
+            </Locus>
+            <OrphaNumber>268061</OrphaNumber>
+          </Gene>
+          <SourceOfValidation>22587682[PMID]</SourceOfValidation>
+        </DisorderGeneAssociation>
+      </DisorderGeneAssociationList>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+      </DisorderType>
+      <OrphaCode>166024</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=166024</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>

@@ -246,6 +246,35 @@ def _load_product6(conn: sqlite3.Connection, path: Path) -> int:
     return len(genes)
 
 
+#: The table each product must fill. ``xref`` stands for product 1's nested content:
+#: its flat ``<Disorder>`` list survived the 2026-12 layout change that emptied the rest.
+_PRODUCT_TABLE = {
+    "product1": "xref",
+    "product4": "phenotype",
+    "product6": "disorder_gene",
+    "product7": "linearisation",
+    "product9_prev": "prevalence",
+    "product9_ages": "age_of_onset",
+    "funct": "disability",
+}
+
+
+def _require_parsed_products(conn: sqlite3.Connection, paths: Mapping[str, Path]) -> None:
+    """Fail the build when a product file was read but yielded no row.
+
+    Every parser skips what it does not recognise, so a renamed upstream element does not
+    raise: it silently empties a table, and the atomic swap would then replace a good
+    index with one that answers ``count: 0`` for every gene and phenotype.
+    """
+    empty = [
+        key
+        for key, table in _PRODUCT_TABLE.items()
+        if key in paths and conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() is None  # noqa: S608
+    ]
+    if empty:
+        raise BuildError(f"No rows parsed from {', '.join(empty)}; the upstream layout changed.")
+
+
 def build_database(
     data_config: OrphanetDataConfig,
     paths: Mapping[str, Path],
@@ -352,6 +381,8 @@ def build_database(
                 specialties: list[tuple[str, str]] = []
                 for sid, cpath in (classification_paths or {}).items():
                     res = product3.parse(Path(cpath), sid)
+                    if not res.edges:
+                        raise BuildError(f"No rows parsed from product3_{sid}.")
                     edges.extend(
                         (e["orpha_code"], e["parent_code"], e["specialty_id"]) for e in res.edges
                     )
@@ -365,7 +396,10 @@ def build_database(
 
                 conn.execute("INSERT INTO disorder_fts(disorder_fts) VALUES('optimize')")
 
+                _require_parsed_products(conn, paths)
                 date, version = _common.jdbor_stamp(Path(paths["product1"]))
+                if not date or not version:
+                    raise BuildError("product1 carries no release stamp; the layout changed.")
                 conn.execute(
                     "INSERT INTO meta VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (

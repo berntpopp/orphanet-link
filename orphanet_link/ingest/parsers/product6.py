@@ -48,17 +48,21 @@ def _parse_gene(gene_el: etree._Element) -> dict[str, str | None]:
         and one ``*_id`` column per entry in ``constants.GENE_XREF_COLUMN``.
     """
     record: dict[str, str | None] = {
-        "gene_symbol": c.text(gene_el, "Symbol"),
+        "gene_symbol": c.text(gene_el, "Symbol", "Smb"),
         "gene_name": c.text(gene_el, "Name"),
         "gene_type": c.named(gene_el, "GeneType"),
-        "locus": c.text(gene_el, "LocusList/Locus/GeneLocus"),
+        "locus": c.text(gene_el, "LocusList/Locus/GeneLocus", "Locus/Name"),
     }
     # Initialise all xref columns to None so the dict always has consistent keys.
     for col in constants.GENE_XREF_COLUMN.values():
         record[col] = None
 
-    for ext in gene_el.findall("ExternalReferenceList/ExternalReference"):
-        source = c.text(ext, "Source")
+    for ext in c.children(
+        gene_el,
+        "ExternalReferenceList/ExternalReference",
+        "GeneExternalReferenceSourceAssociationList/GeneExternalReferenceSourceAssociation",
+    ):
+        source = c.text(ext, "Source", "ExternalReferenceSource/Source")
         if source is None:
             continue
         reference = c.text(ext, "Reference")
@@ -105,7 +109,7 @@ def parse(path: str | Path) -> Product6Result:
                 {
                     "orpha_code": code,
                     "gene_symbol": symbol,
-                    "association_type": c.named(assoc_el, "DisorderGeneAssociationType"),
+                    "association_type": c.named(assoc_el, "DisorderGeneAssociationType", "Type"),
                     "association_status": c.named(assoc_el, "DisorderGeneAssociationStatus"),
                     "source_pmids": c.text(assoc_el, "SourceOfValidation"),
                 }

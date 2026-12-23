@@ -1,0 +1,214 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 11:18:08" version="1.15 [2026-12-13]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_16_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="11700">
+    <Disorder id=":400071" class="Disorder">
+      <Name lang="en">Alexander disease</Name>
+      <Active>true</Active>
+      <SynonymList count="1">
+        <Synonym lang="en">AxD</Synonym>
+      </SynonymList>
+      <DisorderAttributeList count="0">
+      </DisorderAttributeList>
+      <DisorderSummaryInformationAssociationList count="1">
+        <DisorderSummaryInformationAssociation id=":400088" class="DisorderSummaryInformationAssociation">
+          <SummaryInformation id=":2631" class="SummaryInformation">
+            <SummaryInformationTextSectionAssociationList count="1">
+              <SummaryInformationTextSectionAssociation id=":108491" class="SummaryInformationTextSectionAssociation">
+                <TextSection id=":108490" class="TextSection">
+                  <Contents>A rare neurodegenerative disorder of the astrocytes comprised of two clinical forms: Alexander disease (AxD) type I and type II manifesting with various degrees of macrocephaly, spasticity, ataxia and seizures and leading to psychomotor regression and death.</Contents>
+                  <TextSectionType id=":73896" class="TextSectionType">
+                    <Name lang="en">Definition</Name>
+                    <OrphaNumber>269664</OrphaNumber>
+                  </TextSectionType>
+                </TextSection>
+              </SummaryInformationTextSectionAssociation>
+            </SummaryInformationTextSectionAssociationList>
+            <LanguageOfName id=":140" class="Language">
+              <Name>English</Name>
+            </LanguageOfName>
+          </SummaryInformation>
+        </DisorderSummaryInformationAssociation>
+      </DisorderSummaryInformationAssociationList>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+        <OrphaNumber>377788</OrphaNumber>
+      </DisorderType>
+      <DisorderExternalReferenceSourceAssociationList count="8">
+        <DisorderExternalReferenceSourceAssociation id=":763585" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":311" class="DisorderMappingProximityRelationship">
+            <Name lang="en">NTBT (ORPHAcode is narrower than the targeted code used to represent it)</Name>
+            <OrphaNumber>377808</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDSpecificityRelationship id=":329" class="DisorderMappingICDSpecificityRelationship">
+            <Name lang="en">Attributed code (ICD-10/ICD-11: The targeted code is assigned by Orphanet)</Name>
+            <OrphaNumber>377818</OrphaNumber>
+          </DisorderMappingICDSpecificityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>G93.8</Reference>
+          <ExternalReferenceSource id=":366583" class="ExternalReferenceSource">
+            <Source>ICD-10</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+        <DisorderExternalReferenceSourceAssociation id=":750506" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":303" class="DisorderMappingProximityRelationship">
+            <Name lang="en">E (Exact mapping: the two concepts are equivalent)</Name>
+            <OrphaNumber>377807</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>10083059</Reference>
+          <ExternalReferenceSource id=":366586" class="ExternalReferenceSource">
+            <Source>MedDRA</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+        <DisorderExternalReferenceSourceAssociation id=":757660" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":303" class="DisorderMappingProximityRelationship">
+            <Name lang="en">E (Exact mapping: the two concepts are equivalent)</Name>
+            <OrphaNumber>377807</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>5774</Reference>
+          <ExternalReferenceSource id=":366580" class="ExternalReferenceSource">
+            <Source>GARD</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+        <DisorderExternalReferenceSourceAssociation id=":688840" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":303" class="DisorderMappingProximityRelationship">
+            <Name lang="en">E (Exact mapping: the two concepts are equivalent)</Name>
+            <OrphaNumber>377807</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>203450</Reference>
+          <ExternalReferenceSource id=":366579" class="ExternalReferenceSource">
+            <Source>OMIM</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+      </DisorderExternalReferenceSourceAssociationList>
+      <DisorderDisorderAssociationList count="0">
+      </DisorderDisorderAssociationList>
+      <OrphaCode>58</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+        <OrphaNumber>557493</OrphaNumber>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=58</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+    <Disorder id=":438340" class="Disorder">
+      <Name lang="en">Multiple epiphyseal dysplasia-macrocephaly-facial dysmorphism syndrome</Name>
+      <Active>true</Active>
+      <SynonymList count="1">
+        <Synonym lang="en">Multiple epiphyseal dysplasia, Al-Gazali type</Synonym>
+      </SynonymList>
+      <DisorderAttributeList count="0">
+      </DisorderAttributeList>
+      <DisorderSummaryInformationAssociationList count="1">
+        <DisorderSummaryInformationAssociation id=":438355" class="DisorderSummaryInformationAssociation">
+          <SummaryInformation id=":22627" class="SummaryInformation">
+            <SummaryInformationTextSectionAssociationList count="1">
+              <SummaryInformationTextSectionAssociation id=":124179" class="SummaryInformationTextSectionAssociation">
+                <TextSection id=":124178" class="TextSection">
+                  <Contents>A rare primary bone dysplasia characterized by the association of multiple epiphyseal dysplasia with macrocephaly and dysmorphic facial features (such as frontal bossing, hypertelorism, flat malar region, low-set ears, and short neck). Patients are of normal stature and present with joint swelling and &lt;i&gt;genu valgum&lt;/i&gt;. Additional reported manifestations include clinodactyly, spindle-shaped fingers, and &lt;i&gt;pectus excavatum&lt;/i&gt;.</Contents>
+                  <TextSectionType id=":73896" class="TextSectionType">
+                    <Name lang="en">Definition</Name>
+                    <OrphaNumber>269664</OrphaNumber>
+                  </TextSectionType>
+                </TextSection>
+              </SummaryInformationTextSectionAssociation>
+            </SummaryInformationTextSectionAssociationList>
+            <LanguageOfName id=":140" class="Language">
+              <Name>English</Name>
+            </LanguageOfName>
+          </SummaryInformation>
+        </DisorderSummaryInformationAssociation>
+      </DisorderSummaryInformationAssociationList>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+        <OrphaNumber>377788</OrphaNumber>
+      </DisorderType>
+      <DisorderExternalReferenceSourceAssociationList count="5">
+        <DisorderExternalReferenceSourceAssociation id=":701962" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":303" class="DisorderMappingProximityRelationship">
+            <Name lang="en">E (Exact mapping: the two concepts are equivalent)</Name>
+            <OrphaNumber>377807</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>607131</Reference>
+          <ExternalReferenceSource id=":366579" class="ExternalReferenceSource">
+            <Source>OMIM</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+        <DisorderExternalReferenceSourceAssociation id=":746928" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":303" class="DisorderMappingProximityRelationship">
+            <Name lang="en">E (Exact mapping: the two concepts are equivalent)</Name>
+            <OrphaNumber>377807</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>C4304500</Reference>
+          <ExternalReferenceSource id=":366584" class="ExternalReferenceSource">
+            <Source>UMLS</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+        <DisorderExternalReferenceSourceAssociation id=":771974" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":303" class="DisorderMappingProximityRelationship">
+            <Name lang="en">E (Exact mapping: the two concepts are equivalent)</Name>
+            <OrphaNumber>377807</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>0011778</Reference>
+          <ExternalReferenceSource id=":366588" class="ExternalReferenceSource">
+            <Source>MONDO</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+        <DisorderExternalReferenceSourceAssociation id=":726675" class="DisorderExternalReferenceSourceAssociation">
+          <DisorderMappingProximityRelationship id=":311" class="DisorderMappingProximityRelationship">
+            <Name lang="en">NTBT (ORPHAcode is narrower than the targeted code used to represent it)</Name>
+            <OrphaNumber>377808</OrphaNumber>
+          </DisorderMappingProximityRelationship>
+          <DisorderMappingICDSpecificityRelationship id=":329" class="DisorderMappingICDSpecificityRelationship">
+            <Name lang="en">Attributed code (ICD-10/ICD-11: The targeted code is assigned by Orphanet)</Name>
+            <OrphaNumber>377818</OrphaNumber>
+          </DisorderMappingICDSpecificityRelationship>
+          <DisorderMappingICDRefExtCode/>
+          <DisorderMappingICDRefUrl/>
+          <DisorderMappingICD11RefUri/>
+          <Reference>Q77.3</Reference>
+          <ExternalReferenceSource id=":366583" class="ExternalReferenceSource">
+            <Source>ICD-10</Source>
+          </ExternalReferenceSource>
+        </DisorderExternalReferenceSourceAssociation>
+      </DisorderExternalReferenceSourceAssociationList>
+      <DisorderDisorderAssociationList count="0">
+      </DisorderDisorderAssociationList>
+      <OrphaCode>166024</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+        <OrphaNumber>557493</OrphaNumber>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=166024</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>

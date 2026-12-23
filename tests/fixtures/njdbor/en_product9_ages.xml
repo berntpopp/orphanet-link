@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 08:14:34" version="1.14 [2026-11-03]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_11_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="8093">
+    <Disorder id=":438340" class="Disorder">
+      <Name lang="en">Multiple epiphyseal dysplasia-macrocephaly-facial dysmorphism syndrome</Name>
+      <DisorderAverageAgeOfOnsetAssociationList count="2">
+        <DisorderAverageAgeOfOnsetAssociation id=":1835452" class="DisorderAverageAgeOfOnsetAssociation">
+          <AverageAgeOfOnset id=":236" class="AverageAgeOfOnset">
+            <Name lang="en">Neonatal</Name>
+          </AverageAgeOfOnset>
+        </DisorderAverageAgeOfOnsetAssociation>
+        <DisorderAverageAgeOfOnsetAssociation id=":1835453" class="DisorderAverageAgeOfOnsetAssociation">
+          <AverageAgeOfOnset id=":224" class="AverageAgeOfOnset">
+            <Name lang="en">Infancy</Name>
+          </AverageAgeOfOnset>
+        </DisorderAverageAgeOfOnsetAssociation>
+      </DisorderAverageAgeOfOnsetAssociationList>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+      </DisorderType>
+      <DisorderTypeOfInheritanceAssociationList count="1">
+        <DisorderTypeOfInheritanceAssociation id=":1852321" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id=":291" class="TypeOfInheritance">
+            <Name lang="en">Autosomal recessive</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+      </DisorderTypeOfInheritanceAssociationList>
+      <OrphaCode>166024</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=166024</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>

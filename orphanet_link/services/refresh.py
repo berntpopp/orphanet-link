@@ -14,7 +14,7 @@ import contextlib
 import random
 from typing import TYPE_CHECKING, Any
 
-from orphanet_link.exceptions import DataUnavailableError, DownloadError
+from orphanet_link.exceptions import OrphanetError
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -50,7 +50,7 @@ async def bootstrap_data(config: OrphanetDataConfig, logger: Any) -> None:
         if _db_stat(path) != before:
             reset_orphanet_service(close=False)
         logger.info("orphanet_data_ready", db_file=path.name)
-    except (DataUnavailableError, DownloadError, OSError) as exc:
+    except (OrphanetError, OSError) as exc:
         # Log only the exception class: str(exc) can carry upstream body text / control
         # code points / a local path from the bootstrap fetch path.
         logger.warning("orphanet_data_bootstrap_failed", error_type=type(exc).__name__)
@@ -71,7 +71,7 @@ async def _refresh_loop(config: OrphanetDataConfig, logger: Any) -> None:
             if _db_stat(path) != before:
                 reset_orphanet_service(close=False)
             logger.debug("orphanet_data_refresh_checked", db_file=path.name)
-        except (DataUnavailableError, DownloadError, OSError) as exc:
+        except (OrphanetError, OSError) as exc:
             # Log only the exception class (see bootstrap_data): never str(exc).
             logger.warning("orphanet_data_refresh_failed", error_type=type(exc).__name__)
 

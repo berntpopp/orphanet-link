@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 08:14:13" version="1.14 [2026-11-03]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_11_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="10135">
+    <Disorder id=":438340" class="Disorder">
+      <Name lang="en">Multiple epiphyseal dysplasia-macrocephaly-facial dysmorphism syndrome</Name>
+      <DisorderDisorderAssociationList count="1">
+        <DisorderDisorderAssociation id=":795092" class="DisorderDisorderAssociation">
+          <Type id=":191" class="DisorderDisorderAssociationType">
+            <Name lang="en">Preferential parent</Name>
+          </Type>
+          <TargetDisorder id=":607989" class="Disorder">
+            <Name lang="en">Rare bone disease</Name>
+            <OrphaCode>93419</OrphaCode>
+          </TargetDisorder>
+          <RootDisorder id=":438340" cycle="true"/>
+        </DisorderDisorderAssociation>
+      </DisorderDisorderAssociationList>
+      <OrphaCode>166024</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=166024</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+    <Disorder id=":618240" class="Disorder">
+      <Name lang="en">Rare neurologic disease</Name>
+      <DisorderDisorderAssociationList count="1632">
+        <DisorderDisorderAssociation id=":797187" class="DisorderDisorderAssociation">
+          <Type id=":191" class="DisorderDisorderAssociationType">
+            <Name lang="en">Preferential parent</Name>
+          </Type>
+          <TargetDisorder id=":618240" cycle="true"/>
+          <RootDisorder id=":611766" class="Disorder">
+            <Name lang="en">Neuroleptic malignant syndrome</Name>
+            <OrphaCode>94093</OrphaCode>
+          </RootDisorder>
+        </DisorderDisorderAssociation>
+        <DisorderDisorderAssociation id=":3435605" class="DisorderDisorderAssociation">
+          <Type id=":191" class="DisorderDisorderAssociationType">
+            <Name lang="en">Preferential parent</Name>
+          </Type>
+          <TargetDisorder id=":618240" cycle="true"/>
+          <RootDisorder id=":3435598" class="Disorder">
+            <Name lang="en">Autosomal recessive axonal peripheral polyneuropathy-optic atrophy syndrome</Name>
+            <OrphaCode>1792036</OrphaCode>
+          </RootDisorder>
+        </DisorderDisorderAssociation>
+        <DisorderDisorderAssociation id=":792852" class="DisorderDisorderAssociation">
+          <Type id=":191" class="DisorderDisorderAssociationType">
+            <Name lang="en">Preferential parent</Name>
+          </Type>
+          <TargetDisorder id=":618240" cycle="true"/>
+          <RootDisorder id=":599252" class="Disorder">
+            <Name lang="en">Hypomyelination-hypogonadotropic hypogonadism-hypodontia syndrome</Name>
+            <OrphaCode>88637</OrphaCode>
+          </RootDisorder>
+        </DisorderDisorderAssociation>
+        <DisorderDisorderAssociation id=":792143" class="DisorderDisorderAssociation">
+          <Type id=":191" class="DisorderDisorderAssociationType">
+            <Name lang="en">Preferential parent</Name>
+          </Type>
+          <TargetDisorder id=":618240" cycle="true"/>
+          <RootDisorder id=":550994" class="Disorder">
+            <Name lang="en">NDE1-related microhydranencephaly</Name>
+            <OrphaCode>443162</OrphaCode>
+          </RootDisorder>
+        </DisorderDisorderAssociation>
+      </DisorderDisorderAssociationList>
+      <OrphaCode>98006</OrphaCode>
+      <DisorderGroup id=":400" class="DisorderGroup">
+        <Name lang="en">Group of disorders</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=98006</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>

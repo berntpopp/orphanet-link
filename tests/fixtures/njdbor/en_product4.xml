@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<NJDBOR date="2026-12-14 08:12:39" version="1.14 [2026-11-03]" copyright="Orphanet (c) 2026" dbserver="/env/orphanet/pub/appli/njdbor/databases/orphadbprod_2026_12_11_233001" import_date="Wed Oct 14 15:49:36 CEST 2026" imported_from="jdbc:sybase:Tds:canard.orpha.net:2020" orboor_release="10_81" model="legacy">
+  <Availability>
+    <Licence>
+      <FullName lang="en">Creative Commons Attribution 4.0 International</FullName>
+      <ShortIdentifier>CC-BY-4.0</ShortIdentifier>
+      <LegalCode>https://creativecommons.org/licenses/by/4.0/legalcode</LegalCode>
+    </Licence>
+  </Availability>
+  <DisorderList count="4361">
+    <Disorder id=":400071" class="Disorder">
+      <Name lang="en">Alexander disease</Name>
+      <DisorderType id=":358" class="DisorderType">
+        <Name lang="en">Disease</Name>
+      </DisorderType>
+      <HpoDisorderAssociationList count="61">
+        <HpoDisorderAssociation id=":1171568" class="HpoDisorderAssociation">
+          <DataVersion/>
+          <Hpo id=":1285002" class="Hpo">
+            <HpoId>HP:0000712</HpoId>
+            <HpoTerm>Emotional lability</HpoTerm>
+          </Hpo>
+          <HpoFrequency id=":413" class="HpoFrequency">
+            <Name lang="en">Frequent (79-30%)</Name>
+          </HpoFrequency>
+          <HpoCriteriaList count="0">
+          </HpoCriteriaList>
+        </HpoDisorderAssociation>
+        <HpoDisorderAssociation id=":1171607" class="HpoDisorderAssociation">
+          <DataVersion/>
+          <Hpo id=":1285047" class="Hpo">
+            <HpoId>HP:0003307</HpoId>
+            <HpoTerm>Hyperlordosis</HpoTerm>
+          </Hpo>
+          <HpoFrequency id=":419" class="HpoFrequency">
+            <Name lang="en">Occasional (29-5%)</Name>
+          </HpoFrequency>
+          <HpoCriteriaList count="0">
+          </HpoCriteriaList>
+        </HpoDisorderAssociation>
+        <HpoDisorderAssociation id=":1171521" class="HpoDisorderAssociation">
+          <DataVersion/>
+          <Hpo id=":1285045" class="Hpo">
+            <HpoId>HP:0002650</HpoId>
+            <HpoTerm>Scoliosis</HpoTerm>
+          </Hpo>
+          <HpoFrequency id=":421" class="HpoFrequency">
+            <Name lang="en">Very frequent (99-80%)</Name>
+          </HpoFrequency>
+          <HpoCriteriaList count="0">
+          </HpoCriteriaList>
+        </HpoDisorderAssociation>
+        <HpoDisorderAssociation id=":1171617" class="HpoDisorderAssociation">
+          <DataVersion/>
+          <Hpo id=":1285038" class="Hpo">
+            <HpoId>HP:0002383</HpoId>
+            <HpoTerm>Infectious encephalitis</HpoTerm>
+          </Hpo>
+          <HpoFrequency id=":419" class="HpoFrequency">
+            <Name lang="en">Occasional (29-5%)</Name>
+          </HpoFrequency>
+          <HpoCriteriaList count="0">
+          </HpoCriteriaList>
+        </HpoDisorderAssociation>
+      </HpoDisorderAssociationList>
+      <HpoDisorderAnnotation id=":1270227" class="HpoDisorderAnnotation">
+        <ValidationDate>Wed Jun 01 00:00:00 CEST 2016</ValidationDate>
+        <HpoDisorderExternalReferenceSourceAssociationList count="0">
+        </HpoDisorderExternalReferenceSourceAssociationList>
+      </HpoDisorderAnnotation>
+      <OrphaCode>58</OrphaCode>
+      <DisorderGroup id=":394" class="DisorderGroup">
+        <Name lang="en">Disorder</Name>
+      </DisorderGroup>
+      <ExpertLinkList count="1">
+        <ExpertLink>https://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&amp;Expert=58</ExpertLink>
+      </ExpertLinkList>
+    </Disorder>
+  </DisorderList>
+</NJDBOR>
