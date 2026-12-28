@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.10.4] - 2026-12-23
+## [0.10.4] - 2026-12-28
+
+### Data
+
+- Pin the refreshed immutable Orphanet snapshot `data-1.15-2026-12-13-r20261214T111808Z`
+  (Orphadata `1.15 [2026-12-13]`, schema 1; 11,700 disorders, 52,753 xrefs, 4,648 genes,
+  116,917 phenotypes, 17,269 prevalences; bundle `sha256:ad0a379f…827d`).
 
 ### Fixed
 
@@ -18,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Align `docker/docker-compose.npm.yml` and `container-release.json` with Deploy Contract Standard v1 (C1 explicit `service.deployed_compose_files`, C3 `${GF_IMAGE:-${ORPHANET_LINK_IMAGE}}`, C6 drop single-service internal network).
 - Adopt `genefoundry-core` 0.2.1 (installed from a commit-pinned URL), refresh the locked dependencies and bump `github/codeql-action` to v4.39.6.
 
 ## [0.10.3] - 2026-12-03
