@@ -30,8 +30,8 @@ from orphanet_link.runtime_data_identity import (
 )
 from orphanet_link.services.data_resolver import _db_is_valid, _record_identity
 
-RELEASE_TAG = "data-1.3.42-4.1.8-2025-03-03-r20260623T075350Z-r3"
-BUNDLE_SHA256 = "addfc21982fa5d795db73a823ea5ae7fb5fbd181766dc212e2953745f4c7ce0d"
+RELEASE_TAG = "data-1.15-2026-12-13-r20261214T111808Z"
+BUNDLE_SHA256 = "ad0a379f05d38aacddf40a3c568adfe9fcca84faf61a3c41dfc789097136827d"
 DB_FILENAME = "orphanet.sqlite"
 
 

@@ -134,11 +134,11 @@ assets; all identities below are retained as audit evidence:
 
 | Artifact | Identity |
 |---|---|
-| Release tag | `data-1.3.42-4.1.8-2025-03-03-r20260623T075350Z-r3` |
-| Compressed database (`orphanet.sqlite.gz`) | `sha256:addfc21982fa5d795db73a823ea5ae7fb5fbd181766dc212e2953745f4c7ce0d` |
-| `manifest.json` | `sha256:b9725945a8d2691f78288dfa738de6bc458e7f1d7154def0e5201643ef085c6b` |
-| `orphanet.sqlite.gz.sha256` | `sha256:2b788a35412ac6d3a2437ecfbd0fdea5635f75e42151244cc8a4354d418af758` |
-| Expanded SQLite | `sha256:580403ff41de089250b2ad0f7e1aadb4079d349518873d69b52cafb34a3c2af6` |
+| Release tag | `data-1.15-2026-12-13-r20261214T111808Z` |
+| Compressed database (`orphanet.sqlite.gz`) | `sha256:ad0a379f05d38aacddf40a3c568adfe9fcca84faf61a3c41dfc789097136827d` |
+| `manifest.json` | `sha256:6e6dba8302202e05b259156a3317f79aa4b62020fc96a9670cd2726dcb38bcd9` |
+| `orphanet.sqlite.gz.sha256` | `sha256:6a3c3047355ebbad264e4aefbdaae196bfc1a567a92475841ded4045d00c2992` |
+| Expanded SQLite | `sha256:910beaf16b0b35a19e03f3978e77eb6ac547d63a74fe15394b51ab4ea6c46e54` |
 
 The manifest records the audited Orphanet version, source date, schema, and
 entity counts. The application does not resolve `latest` in production.

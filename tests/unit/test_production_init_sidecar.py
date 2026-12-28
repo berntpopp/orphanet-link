@@ -14,11 +14,11 @@ from orphanet_link.config import OrphanetDataConfig
 from orphanet_link.services.refresh import bootstrap_data
 
 ROOT = Path(__file__).resolve().parents[2]
-_DATA_TAG = "data-1.3.42-4.1.8-2025-03-03-r20260623T075350Z-r3"
-_BUNDLE_SHA256 = "addfc21982fa5d795db73a823ea5ae7fb5fbd181766dc212e2953745f4c7ce0d"
-_MANIFEST_SHA256 = "b9725945a8d2691f78288dfa738de6bc458e7f1d7154def0e5201643ef085c6b"
-_CHECKSUM_SHA256 = "2b788a35412ac6d3a2437ecfbd0fdea5635f75e42151244cc8a4354d418af758"
-_EXPANDED_SHA256 = "580403ff41de089250b2ad0f7e1aadb4079d349518873d69b52cafb34a3c2af6"
+_DATA_TAG = "data-1.15-2026-12-13-r20261214T111808Z"
+_BUNDLE_SHA256 = "ad0a379f05d38aacddf40a3c568adfe9fcca84faf61a3c41dfc789097136827d"
+_MANIFEST_SHA256 = "6e6dba8302202e05b259156a3317f79aa4b62020fc96a9670cd2726dcb38bcd9"
+_CHECKSUM_SHA256 = "6a3c3047355ebbad264e4aefbdaae196bfc1a567a92475841ded4045d00c2992"
+_EXPANDED_SHA256 = "910beaf16b0b35a19e03f3978e77eb6ac547d63a74fe15394b51ab4ea6c46e54"
 
 
 def _production_compose() -> dict[str, Any]:
